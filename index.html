@@ -2331,11 +2331,13 @@ function rnDayNum(d){d=d||new Date();return Math.floor(Date.UTC(d.getFullYear(),
     er.hidden=true;go.disabled=true;go.textContent='Göndərilir…';
     var txt='Salam, Rəşad müəllim! Onlayn Sınaq Qrupuna yazılmaq istəyirəm.\nAd: '+n+'\nSinif: '+g+'\nTelefon: '+p;
     function done(saved){f.hidden=true;ok.hidden=false;
-      ok.innerHTML='<p><b>'+(saved?'Müraciətiniz qəbul olundu ✓':'Müraciəti WhatsApp-da göndərin')+'</b></p><p>'+(saved?'Aylıq ödənişdən (20 ₼) sonra müəllim sizə 1 aylıq iş nömrəsi göndərəcək.':'Aşağıdakı düyməyə basın — mesaj hazırdır.')+'</p><a class="btn accent" style="text-decoration:none" target="_blank" rel="noopener" href="'+waBase+encodeURIComponent(txt)+'">Müəllimə WhatsApp-da yaz</a>';
+      ok.innerHTML='<p><b>Müraciətiniz qəbul olundu ✓</b></p><p>WhatsApp açılır — mesaj hazırdır, sadəcə <b>“Göndər”</b> basın. Aylıq ödənişdən (20 ₼) sonra müəllim sizə 1 aylıq iş nömrəsi göndərəcək.</p><a class="btn accent" style="text-decoration:none" target="_blank" rel="noopener" href="'+waBase+encodeURIComponent(txt)+'">Müəllimə WhatsApp-da yaz</a>';
       go.disabled=false;go.textContent='Müraciət göndər';}
-    if(!EXEC)return done(false);
-    var u=EXEC+'?a=apply&name='+encodeURIComponent(n)+'&phone='+encodeURIComponent(p)+'&grade='+encodeURIComponent(g);
-    fetch(u).then(function(r){return r.json()}).then(function(j){done(!!(j&&j.ok))}).catch(function(){done(false)});
+    var wa=waBase+encodeURIComponent(txt);
+    if(EXEC){var u=EXEC+'?a=apply&name='+encodeURIComponent(n)+'&phone='+encodeURIComponent(p)+'&grade='+encodeURIComponent(g);
+      try{fetch(u,{keepalive:true}).catch(function(){})}catch(x){}}
+    done(true);
+    setTimeout(function(){window.location.href=wa},350);
   });
 })();
 
