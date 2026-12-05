@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f2a44">
+<title>«100 Sınaq» cavab kartı yoxlama · Rəşad Nəsibov</title>
+<meta name="description" content="Rəşad Nəsibovun «100 Sınaq» (XI sinif) kitabı üçün cavab kartı yoxlama proqramı: kartın şəklini çək, bal avtomatik hesablansın. İnternetsiz işləyir.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/yoxlama/manifest.webmanifest">
+<style>
+:root{--ink:#1f2a44;--acc:#c8102e;--ok:#1a8f4c;--bad:#d23b3b;--muted:#6b7280;--line:#d9dde4;--bg:#f5f6f8;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:18px;letter-spacing:-1px;flex:none}
+.logo b{color:var(--acc)}
+header h1{font-size:17px;margin:0;line-height:1.2}
+header p{margin:2px 0 0;font-size:12.5px;opacity:.8}
+header .back{margin-left:auto;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);flex:1;min-width:140px}
+input[type=text],select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.sec{background:#e8ebf1;color:var(--ink)}
+.btn.acc{background:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;background:#e8ebf1;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:transparent;font:inherit;font-weight:600;font-size:14.5px;padding:10px;border-radius:9px;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:6px 0 10px}
+.hint b{color:var(--ink)}
+#stage{position:relative;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px;overflow:hidden;background:#222}
+#stage canvas{display:block;width:100%}
+.hidden{display:none!important}
+/* digital card */
+.sheet{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.sheet{grid-template-columns:1fr}}
+table.card{border-collapse:collapse;width:100%}
+table.card td{border:1px solid var(--line);height:38px;text-align:center;padding:0}
+table.card tr:nth-child(even) td{background:#f6f7f9}
+table.card td.q{font-weight:700;width:52px;font-size:14px}
+.bub{width:30px;height:30px;border-radius:50%;border:1.6px solid #333;background:#fff;font:600 13px/1 inherit;color:#333;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.bub.sel{background:#1f2a44;color:#fff;border-color:#1f2a44}
+.bub.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.bub.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.bub.key{box-shadow:0 0 0 3px var(--ok) inset;color:var(--ok);font-weight:800}
+.bub.multi{background:#f0a500;border-color:#f0a500;color:#fff}
+.locked .bub{cursor:default}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#f6f7f9;border-radius:12px;padding:10px;text-align:center}
+.stat .n{font-size:26px;font-weight:800}
+.stat .l{font-size:12px;color:var(--muted)}
+.balbox{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.balbox .l{font-size:12px;opacity:.8;display:block;margin-bottom:4px}
+.balbox .big{font-size:26px;font-weight:800;line-height:1.1}.balbox .big small{font-size:13px;font-weight:600;opacity:.75}
+.balbox input{width:100%;font:inherit;font-size:18px;font-weight:700;padding:7px 9px;border-radius:9px;border:0;text-align:center}
+@media(max-width:420px){.balbox .big{font-size:21px}}
+.stat.half .n{color:#c98a00}
+.stat.ok .n{color:var(--ok)}.stat.bad .n{color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.warn{background:#fff6e0;border:1px solid #f3d28a;color:#7a5600;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.hist{width:100%;border-collapse:collapse;font-size:14px}
+.hist td,.hist th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.hist th{font-size:12px;color:var(--muted);font-weight:600}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 30px}
+.pill{display:inline-block;font-size:12px;background:#e8ebf1;border-radius:20px;padding:3px 10px;margin-left:6px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">R<b>N</b></div>
+  <div><h1>100 Sınaq · Cavab kartı yoxlama</h1><p>İngilis dili · XI sinif · Rəşad Nəsibov</p></div><a class="back" id="backLink" href="/#kitab">← Sayt</a>
+</header>
+<main>
+
+<section class="panel">
+  <div class="row">
+    <label class="f">Sınaq №<select id="testNo"></select></label>
+    <label class="f">Ad, soyad<input type="text" id="stName" placeholder="Məs.: Aysu Məhərrəmli"></label>
+  </div>
+</section>
+
+<div class="tabs"><button id="tabPhoto" class="on">📷 Şəkil ilə</button><button id="tabManual">✍️ Əl ilə</button></div>
+
+<!-- PHOTO MODE -->
+<section class="panel" id="photoPanel">
+  <h2>1. Cavab kartının şəklini çək</h2>
+  <p class="hint">Kartı düz, yaxşı işıqlı yerə qoy və yuxarıdan çək. Hər iki cədvəl şəkildə tam görünsün.</p>
+  <div class="row">
+    <label class="btn" for="file">📷 Şəkil çək / seç</label>
+    <input id="file" type="file" accept="image/*" class="hidden">
+    <button class="btn sec hidden" id="rotBtn">⟳ Döndər</button>
+  </div>
+  <div id="alignBox" class="hidden">
+    <h2 style="margin-top:16px">2. Küncləri düzəlt</h2>
+    <p class="hint">4 qırmızı nöqtəni sürüşdürərək <b>cədvəllərin xarici künclərinə</b> qoy: sol cədvəlin yuxarı-sol küncü (1) və aşağı-sol küncü (4), sağ cədvəlin yuxarı-sağ (2) və aşağı-sağ (3) küncü. Mavi dairələr kartdakı dairələrin üstünə düşməlidir.</p>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <div class="row" style="margin-top:12px"><button class="btn acc" id="readBtn">✔ Kartı oxu</button></div>
+  </div>
+</section>
+
+<!-- ANSWERS (shared) -->
+<section class="panel hidden" id="answersPanel">
+  <h2 id="ansTitle">Cavablar</h2>
+  <div id="multiWarn" class="warn hidden"></div>
+  <p class="hint" id="ansHint">Dairəyə toxunaraq cavabı seç / dəyiş. Yenidən toxunsan, silinir.</p>
+  <div class="sheet" id="sheet"></div>
+  <div class="row" style="margin-top:14px"><button class="btn acc" id="checkBtn">Yoxla</button><button class="btn sec" id="clearBtn">Təmizlə</button></div>
+</section>
+
+<!-- RESULT -->
+<section class="panel hidden" id="resultPanel">
+  <h2 id="resTitle">Nəticə</h2>
+  <div class="balbox">
+    <div><div class="l">Test balı</div><div class="big"><span id="sBal">0</span><small> / 83.33</small></div></div>
+    <div class="essebox"><label class="l" for="esse">Esse (maks. 16.67)</label><input type="text" inputmode="decimal" id="esse" placeholder="—"></div>
+    <div><div class="l">Ümumi</div><div class="big"><span id="sTot">—</span><small> / 100</small></div></div>
+  </div>
+  <div class="summary">
+    <div class="stat ok"><div class="n" id="sOk">0</div><div class="l">Düz</div></div>
+    <div class="stat half"><div class="n" id="sHalf">0</div><div class="l">Yarım bal</div></div>
+    <div class="stat bad"><div class="n" id="sBad">0</div><div class="l">Səhv</div></div>
+    <div class="stat"><div class="n" id="sEmpty">0</div><div class="l">Boş</div></div>
+  </div>
+  <p class="hint" id="tfLine"></p>
+  <div class="legend"><span><i style="background:var(--ok)"></i>Düz cavab</span><span><i style="background:var(--bad)"></i>Səhv cavab</span><span><i style="box-shadow:0 0 0 3px var(--ok) inset"></i>Düzgün variant</span></div>
+  <div class="sheet locked" id="resSheet"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="editBtn">← Cavablara qayıt</button><button class="btn sec" id="newBtn">Yeni kart</button></div>
+</section>
+
+<section class="panel" id="histPanel">
+  <h2>Mənim nəticələrim</h2>
+  <div id="histBody" class="hint">Hələ nəticə yoxdur.</div>
+</section>
+
+<footer><span id="dlWrap" class="hidden"><a href="/yoxlama/RN_100_Sinaq_Yoxlama.html" download="RN_100_Sinaq_Yoxlama.html" style="color:var(--ink);font-weight:600">⬇ Proqramı fayl kimi yüklə</a><br><br></span>RN – Rəşad Nəsibov · İngilis dili · Sınaq toplusu — 100 Sınaq<br>Proqram internetsiz işləyir. Şəkillər heç yerə göndərilmir.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* ---------- answer keys ---------- */
+var ITEMS=['1','2','3','4.1','4.2','4.3','4.4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21.1','21.2','21.3','21.4','22','23','24','25.1','25.2','25.3','25.4'];
+var KEYBLOB="Fg9uECAyKiQgaAwkMCsjKzNvc3F1EQxvECAyLCAnbA8jMSsnLjRvcHFzFw9vECI2LCAmbA0lMC0jLTdsc3J0Fw9vECAwKSQmbw8gMSgmLDJsc3N1FgtoECM2LCAmbw8gMC0jLjRvdXJxEAxsEyI3KyQlaA0lMSgmLjRucHVyEwxsFyM3KiAlbwsiMSsgLjdodXNxEQpoEyMwKiUlaQwiMiggLTdoc3FyEA9sFiQyKSMmbgwiNywgLjJudHFxFw1vFyMyKSMmbAogMSsjLTVoc3FxEAxpFyAxKSUnaAwkMC0mLjVsc3JxFwxsECAxKSIlaQwgMisgKjRpdXVzEA9pESIyKiQnbw8jMigmKjdvc3F0EAtsEyMxKSAnbw8lMSonLjVpdHFzFgxsEyM2KiImbAwgMCwjLTRscHR0EAtuECU2KSIlbg8jNyggLjRsdHNyEw9vECM2KSAmbw8jNiojKjdpc3N1Fg1pFiIxKiMlbAslMisjLjRoc3RyEA9sEyMwLSMhbAoiMS0mLDVoc3JxEwxsFiAyKiMlbg8kMisgLjNvdXF0EQxsFyUxKiImaQ0jMiggKjdpc3JxEwpvEyMxKSAnbg8jMionKzRsc3R1EQtsEyAxKiMgaAwgMSgjKjVscHJyEA9pESIyKiUhbgslNismLDRscHJ1EwxvECAyKiUlbAwjMiwhLjNodXJzEwtuESU2KiAmbAwgMCsmLjdvc3N1Ew9vECA3KyMlbwokMiogLDNpc3R1EAxsEyAwKiMlbw8lMiojLTRsc3FyFwpvEyQwLCAnaQsjMCsjLTdpcHVyEw9vFyIxKiAlbw8iNigjLTJudHF1EApsFiQxKSMlbw0lMiggLTdpc3JyEw9sFiMwKyQgbw8iNy0nLDNvc3FyEwtsESAxKiAmaQsjMiggLjdpc3VzEwxpFyM2KyAnaA8jMSgmLTVvc3FxEQ9oEyAxKiUgbAsjMC0nLjRscnJ0EA1vEyMyLSAmbw8gMSwgKzRsc3FxFwxsFiA2KiIgaA0lMiomLjdvc3J1EQxsEyM3KyAlbAwjMiomKjdoc3RzEwpoECM2LCAmbw8gMSogLTdsdHF0EwxvEyIwLCAnaQwgNiogLTNuc3FyEw9vFiQxKiMlbA8iNigjLTRvdXFyFwxpESA2KSQnbwokMSsjLjVsdXFyEA9vFiAxKiAlaA8kMSsjLDJoc3VzFgtuECMyKSMgbg8gMSsjLDNsc3FxEApuECU3LSMnbAoiMiwmLTdvcHJxEAtuEyAxKiUmaA8gMSsjKjJscHR1EA1sESMwKSIgbw8gMSwgLDdvc3FxFgtvEyMyLCMnaA0jMiwmLDduc3RxFw9sECMwKiAmbA8jNishLTdsc3JzFw9oEyIxLCQgaQ8lMiwjLjRvcnRyEwxvEyAwLCAlbwwjNishLTNpcnFyFgpsECQyKiAlbwoiNisgLjdvdHFyEwxsFyM3KyUnbAwkNysmLjVpc3FxEAxsFyIxKiAlaAojMiggLTdvcHVxEQpoECAxKyUnbAwjMSgjKzNuc3FxEA1sFyMxKSAmaAogMCgnLTJudHRzEApsECAyKiQnbw8jMSgmLTdvcHFyEQ9uFiQ3KSImaA0jNionKzRsc3FxEAtsEyMxLSImbw8jMiggLDdvdXNxFwxuFyUyLCIlbwwgMS0nLTdsc3F0EA9vECA3LSAnaQwkMCgmLjRodHNxEw9vECMwLCMmbA8iNigjLjRvdXF0EA9vESU2KSQnaAwlNisgLjdscnJyEw9vFiM2KSAmbw0iMiwhKjRpcHN0FgxuEyMxKiAlaAogMSgjLTJscnJxEA9vFyI3KSMhbgojMiwmLDNvcHJyEw9pESMxKSAnbAsjMisjKzRocHN0EAtuFiAxKSUhbgwgMisgKjdvc3FxFwxsECAxKSIgbwsgMC0nLTdudXJ1EwpsEyMxKyUmbAwjMisnLDRsc3FxFg1oECA3KyQmaQ8iNisjLTdsc3RzFw9vECAyLCMmbw8gNiojKzRocnFyFg1oECI2KSAmbw8lMCsjLjRvc3VxEA9vEyI3KSQmbgokMismLDdpdHJyEA9sESA3KiAmbA0gNiggLTdpc3VxEQxpESQyKiUmaA0gMSsjLjRpdHJxEwxpECAxKSMlbgsjNyghKjRpcHN1FgxoEyAxKiAnaQwjMSgjKjduc3JxEwpvFyAwKiUhbw0gNygnLTVvcHFyEwpoEyMxKSIlaQwgMSgnLTdudXVyEQ9pECQwLSAmbw8gMSsmLDdvc3F1EA9sECMyKyUlaAwlMCgnLTVpdHF0EQ9sECMxLSAmbw8gMCgnLTdsc3J0EQ9oECUwLSAgbw0kMi0gLTdsc3N1EA9sECUxLSAlbwwgMC0gKjdudHRyFg9uEyQxKiAlbw0lMSggLTdvdXFxEAxsFyIxLCAhbw0lMiwhKzNsc3FxEAxuFiMxKSAmbA0kMSgjLTRpcHVzEApoEyIxLCQnbAwgMSsjLTJuc3FyEwpsESMyKSMmaAogMCsnLjJuc3V0EwpuEyAxKiQmbg8jMSggKjdsc3JxFg1vFyA3KyMhbAogMCsnKzRvcHFzFgtsECMyLSMlbAwjMiomLjNvcnR1EA9uFiAwLSUmbA8jMisnLTRscHRxEQxsECA2KiAgbgsjMi0hKjRpcHN1Ew9vECM3KSMlbAwiNigjLjRvdXJ1Ew1vFiQwKiAgaA8iNyggLTdvdXFyEw9vEyI3KSMmbAsjMi0hKjRpcHNyFwpvFiAxKSMlbgsgMiggLTRocHJxEA9uFiAxLSIlaQsjMC0jLDNvc3FxEA9pFyMxKSAgbAsjMisjLTVsdXVyEQ9pFyIxKSImaAwgMisgKzVscHJyEQxoEyMxKSUlbgsjNyghKjdpc3F0FwxvECAyKSIgbAwjMiwjKzRvcHFyEQ9oFiM2KSIgbw0lMiogLTdsc3V0Ew9vECAwKSQlbwwgMS0jLDNpc3FzFwxpEyM3KyMlbAwkMisjLjRvdXJ1EA9vEyAwLCMhbAoiMiwhLTJucHVxEAxsECUyKiMlbA8iNiggLTdpc3FzFwpvFyAwKiUgbwsgMSsjLjVsc3FyEA9vFiAxKSMlaA0jMi0nLDRpcHVzEA9oESMxKSAgbgwgMSsjLDdocHJyEwxpEyI2KiUlaA0lMSgmLDNscHJyEApsECAyKiUmaAwgMSghLjJvdHNxFgtsECI3KyMlbwwgMiwhKzdvc3FxFg1vEyAxKiQnbAojNighKzRodXJ1EwxvEyAwLCMlbwwgNigmLjRvcHJzFwpsECIyLCQmbgsgNyggLjdvc3N1Ew9vECIyLCMlbw8kMSghKzNvdXFzFwxpEyQwKSAmbwwlMCsjLjRpc3VyEwxsEyI3KiQlaQ0jNighKjRpcHJyEw9uFiAyKiMlbwogMisgLjNucHRyFw1sFiMwKSUnaAwjMSgjLjJoc3FxEA9oESAyKiMmaQ8iNismLjVoc3RxEQxpEyMxKSMhbAwjMigmLTdsc3JxEQtvFiAwLSUmbAsiNygnLTRvcHFzFgxvEyAxLSAnbw8gMS0gKjVsdXJxEQtpECQwKSUmbAwgMSwjLTRscHJ0Ew9vECAwLSAmaQ0kMismKjVvcHRzEwxvEyQ3KSAmbw8iMi0jLjRvc3VxEQpvFyIyLCQnaQwkMiggLTdoc3FyEA9sEyI2KiAlbwojMiwhKzRsdHJ0EQ9uFiQxKiAlbw8lMiggLTJsc3JxEwxuFyA3KiQnbAwlMCwjLTJoc3JxEw1sFyAyKiMhbwojMisjLjVvdHRxEA1pESQyLSIlaQ8gMSsgKjdsc3JxEQtsECMyKSUmaA8iNysnLjVpc3VxFgxsEyMxKyQlbAwjMisnLjRscHJ0EQ9oECUwKSQmaQ0gNysnLjRvcHFzFgxvEyA2KyAmbA8jMS0nLDdvdXVzEwpvEyI3LSAmbw8jMi0jLjRvcHRyEwxvEyI2KSUmbgsgNysnLDduc3RyEwxsFyMyKSMmbAogMCsjLjRoc3F0EQtvFiAwKiUhbA0kMiggLTRpcHFyEA9uFyAxKiAlbwoiMiwgKzVocHRyEQ9oFiMyKiAnbw8gMSsjLTJsc3FyEw1oECA3KyMhbAokMCsjLDJsc3JxFwxsECMyKSQlbgwgMSgmLTNscnRyEQtsFiM2KyAgbwwgMiggKjRscHJyFg9sECMyLSIlbwoiNisjKzVoc3F1EQ9vECAxLCAmbw8gMCwjLTdvcHJ0Ew1oECU2KyAmaQsgMSojLTRsdXVxEwxvEyAwLCMlbw8jNighKzRocHN0EAtsFiMwKiAlbwsgMCgjLTRpcHVxEAxsESMyLCQnbAwlNiojKzRudHJxEwxpECAxKiAlbg8lMSggLjNvcHN0FwxpEyIxLSAgaA0jMSgjLTJscHFyEAxoESMyKiAlaQwkMCgmLTNudXF1EQxpEyMxKSAhbgwgMisnLjJsc3JxEQxsFiQwKiUlbgsjMionLTRvcHF0EwxsECMyKSIhbAwjMismLjVoc3F0EQtvEyUwLSMmbA8jMi0hLjRvcA==";
+var KEYS=(function(){var b=atob(KEYBLOB),salt="RN-Rashad-Nasibov-100",s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b.charCodeAt(i)^salt.charCodeAt(i%salt.length));var o={};for(var n=1;n<=100;n++){var k={};for(var j=0;j<34;j++)k[ITEMS[j]]=s.charAt((n-1)*34+j);o[n]=k;}return o;})();
+function isTF(it){return it.indexOf('.')>0;}
+var LEFT=['1','2','3','4.1','4.2','4.3','4.4','5','6','7','8','9','10','11','12','13','14'];
+var RIGHT=['15','16','17','18','19','20','21.1','21.2','21.3','21.4','22','23','24','25.1','25.2','25.3','25.4'];
+
+/* ---------- card template (units = reference image pixels) ---------- */
+var T={x0:143,x1:872,y0:121.5,y1:572,rows:17,r:10,
+  lx:[239.5,292,344.5,397.5,450.5], rx:[634.5,687.5,740,792.5,845.5]};
+T.rh=(T.y1-T.y0)/T.rows;
+function bubbles(){ // list of {item,opt,x,y}
+  var out=[];
+  [[LEFT,T.lx],[RIGHT,T.rx]].forEach(function(p){
+    p[0].forEach(function(it,ri){
+      var y=T.y0+T.rh*(ri+0.5), n=isTF(it)?2:5;
+      for(var k=0;k<n;k++)out.push({item:it,opt:'ABCDE'[k],x:p[1][k],y:y});
+    });
+  });
+  return out;
+}
+var BUBS=bubbles();
+
+/* ---------- state ---------- */
+var answers={}; // item -> letter
+var $=function(id){return document.getElementById(id);};
+var sel=$('testNo');
+for(var n=1;n<=100;n++){var o=document.createElement('option');o.value=n;o.textContent='Sınaq № '+n;sel.appendChild(o);}
+try{var last=localStorage.getItem('rn100_last');if(last)sel.value=last;var nm=localStorage.getItem('rn100_name');if(nm)$('stName').value=nm;}catch(e){}
+sel.onchange=function(){try{localStorage.setItem('rn100_last',sel.value);}catch(e){} $('resultPanel').classList.add('hidden');};
+$('stName').onchange=function(){try{localStorage.setItem('rn100_name',this.value);}catch(e){}};
+
+/* ---------- digital sheet ---------- */
+function buildSheet(container,mode){ // mode: 'edit' | 'result'
+  container.innerHTML='';
+  var key=KEYS[+sel.value];
+  [LEFT,RIGHT].forEach(function(list){
+    var tb=document.createElement('table');tb.className='card';
+    list.forEach(function(it){
+      var tr=document.createElement('tr');
+      var q=document.createElement('td');q.className='q';q.textContent=it;tr.appendChild(q);
+      var n=isTF(it)?2:5;
+      for(var k=0;k<5;k++){
+        var td=document.createElement('td');
+        if(k<n){
+          var L='ABCDE'[k],b=document.createElement('button');b.className='bub';b.textContent=L;b.type='button';
+          var a=answers[it];
+          if(mode==='edit'){
+            if(a===L)b.classList.add('sel');
+            if(multi[it]&&multi[it].indexOf(L)>=0&&!a)b.classList.add('multi');
+            (function(it,L){b.onclick=function(){answers[it]=(answers[it]===L)?undefined:L;delete multi[it];buildSheet(container,'edit');updateWarn();};})(it,L);
+          }else{
+            if(a===L)b.classList.add(a===key[it]?'ok':'bad');
+            else if(L===key[it])b.classList.add('key');
+          }
+          td.appendChild(b);
+        }
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    });
+    container.appendChild(tb);
+  });
+}
+var multi={};
+function updateWarn(){
+  var ks=Object.keys(multi);
+  var w=$('multiWarn');
+  if(ks.length){w.innerHTML='⚠️ Bu suallarda bir neçə dairə qaralanıb və ya aydın oxunmadı: <b>'+ks.join(', ')+'</b>. Kartına bax və düzgün variantı seç (narıncı = şübhəli).';w.classList.remove('hidden');}
+  else w.classList.add('hidden');
+}
+function showAnswers(title){
+  $('ansTitle').textContent=title;
+  $('answersPanel').classList.remove('hidden');
+  buildSheet($('sheet'),'edit');updateWarn();
+}
+
+/* ---------- tabs ---------- */
+function setTab(photo){
+  $('tabPhoto').classList.toggle('on',photo);$('tabManual').classList.toggle('on',!photo);
+  $('photoPanel').classList.toggle('hidden',!photo);
+  $('resultPanel').classList.add('hidden');
+  if(photo){ $('answersPanel').classList.add('hidden'); }
+  else { answers={};multi={}; showAnswers('Cavablarını daxil et'); $('ansHint').textContent='Kartında qaraladığın dairələri burada seç. Yenidən toxunsan, silinir.'; }
+}
+$('tabPhoto').onclick=function(){setTab(true);};
+$('tabManual').onclick=function(){setTab(false);};
+
+/* ---------- check ---------- */
+/* scoring: 25 tasks x 100/30 bal (esse = 5 tasks' worth). T/F tasks: 0 errors full, 1 error half, 2+ errors 0 */
+var UNIT=100/30;
+function scoreAll(){
+  var key=KEYS[+sel.value],r={ok:0,half:0,bad:0,em:0,units:0,tf:{}};
+  ['1','2','3','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','22','23','24'].forEach(function(it){
+    var a=answers[it];if(!a)r.em++;else if(a===key[it]){r.ok++;r.units+=1;}else r.bad++;});
+  ['4','21','25'].forEach(function(g){
+    var err=0,blank=0;for(var i=1;i<=4;i++){var it=g+'.'+i,a=answers[it];if(!a){blank++;err++;}else if(a!==key[it])err++;}
+    var u=blank===4?0:(err===0?1:err===1?0.5:0);
+    if(blank===4)r.em++;else if(u===1)r.ok++;else if(u===0.5)r.half++;else r.bad++;
+    r.units+=u;r.tf[g]={u:u,err:err,blank:blank};});
+  r.bal=r.units*UNIT;return r;
+}
+function fmt(x){return (Math.round(x*100)/100).toFixed(2);}
+var lastRes=null;
+function updTotal(){
+  var v=$('esse').value.replace(',','.').trim(),e=parseFloat(v);
+  if(v===''||isNaN(e)){$('sTot').textContent='—';return null;}
+  e=Math.max(0,Math.min(100/6,e));var tot=lastRes.bal+e;$('sTot').textContent=fmt(tot);return tot;
+}
+$('esse').oninput=function(){if(!lastRes)return;var tot=updTotal();var h=getHist();if(h[0]&&h[0].d===lastRes.d){h[0].tot=tot;try{localStorage.setItem('rn100_hist',JSON.stringify(h));}catch(e){}renderHist();}};
+$('checkBtn').onclick=function(){
+  var r=scoreAll();r.d=Date.now();lastRes=r;
+  $('sOk').textContent=r.ok;$('sHalf').textContent=r.half;$('sBad').textContent=r.bad;$('sEmpty').textContent=r.em;
+  $('sBal').textContent=fmt(r.bal);$('esse').value='';$('sTot').textContent='—';
+  $('tfLine').innerHTML='<b>True/False tapşırıqları:</b> '+['4','21','25'].map(function(g){var x=r.tf[g];
+    var s=x.blank===4?'boş (0 bal)':x.u===1?'tam bal':x.u===0.5?'1 səhv → yarım bal':x.err+' səhv → 0 bal';return g+'-cü: '+s;}).join(' · ');
+  var nm=$('stName').value.trim();
+  $('resTitle').innerHTML='Nəticə · Sınaq № '+sel.value+(nm?'<span class="pill">'+esc(nm)+'</span>':'');
+  buildSheet($('resSheet'),'result');
+  $('answersPanel').classList.add('hidden');$('photoPanel').classList.add('hidden');
+  $('resultPanel').classList.remove('hidden');
+  $('resultPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  saveHist({t:+sel.value,ok:r.ok,half:r.half,bad:r.bad,em:r.em,bal:r.bal,d:r.d,n:nm});
+};
+$('clearBtn').onclick=function(){answers={};multi={};buildSheet($('sheet'),'edit');updateWarn();};
+$('editBtn').onclick=function(){$('resultPanel').classList.add('hidden');showAnswers('Cavablar');};
+$('newBtn').onclick=function(){answers={};multi={};$('file').value='';$('alignBox').classList.add('hidden');$('rotBtn').classList.add('hidden');setTab($('tabPhoto').classList.contains('on'));window.scrollTo({top:0,behavior:'smooth'});};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- history ---------- */
+function getHist(){try{return JSON.parse(localStorage.getItem('rn100_hist')||'[]');}catch(e){return[];}}
+function saveHist(r){var h=getHist();h=h.filter(function(x){return x.t!==r.t||x.n!==r.n;});h.unshift(r);h=h.slice(0,200);try{localStorage.setItem('rn100_hist',JSON.stringify(h));}catch(e){}renderHist();}
+function renderHist(){
+  var h=getHist(),b=$('histBody');
+  if(!h.length){b.className='hint';b.textContent='Hələ nəticə yoxdur.';return;}
+  b.className='';
+  var html='<table class="hist"><tr><th>Sınaq</th><th>Test balı</th><th>Ümumi</th><th>Düz / ½ / Səhv</th><th>Tarix</th></tr>';
+  h.forEach(function(r){var d=new Date(r.d);html+='<tr><td>№ '+r.t+(r.n?' · '+esc(r.n):'')+'</td><td style="font-weight:700">'+(r.bal!=null?fmt(r.bal):'—')+'</td><td>'+(r.tot!=null?fmt(r.tot):'—')+'</td><td><span style="color:var(--ok);font-weight:700">'+r.ok+'</span> / '+(r.half||0)+' / <span style="color:var(--bad)">'+r.bad+'</span></td><td>'+d.toLocaleDateString('az')+'</td></tr>';});
+  b.innerHTML=html+'</table>';
+}
+renderHist();
+
+/* ---------- photo handling ---------- */
+var img=null; // offscreen canvas with photo
+var pts=null; // 4 corners in image coords [TL,TR,BR,BL]
+var cv=$('cv'),ctx=cv.getContext('2d');
+var MAXS=1800;
+$('file').onchange=function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var s=Math.min(1,MAXS/Math.max(im.naturalWidth,im.naturalHeight));
+    var c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    img=c;initPts();
+    $('alignBox').classList.remove('hidden');$('rotBtn').classList.remove('hidden');
+    $('answersPanel').classList.add('hidden');$('resultPanel').classList.add('hidden');
+    draw();$('alignBox').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  im.onerror=function(){alert('Şəkli açmaq olmadı. Başqa şəkil seç.');};
+  im.src=url;
+};
+$('rotBtn').onclick=function(){
+  if(!img)return;var c=document.createElement('canvas');c.width=img.height;c.height=img.width;
+  var g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(img,0,0);img=c;initPts();draw();
+};
+function initPts(){
+  var g=autoDetect();
+  if(g){pts=g;return;}
+  var W=img.width,H=img.height,ar=(T.x1-T.x0)/(T.y1-T.y0);
+  var w=W*0.86,h=w/ar;if(h>H*0.86){h=H*0.86;w=h*ar;}
+  var x=(W-w)/2,y=(H-h)/2;
+  pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+}
+
+/* ---------- bubble blob detection + grid fitting ---------- */
+var BLOBS=null; // detected bubble centres in image coords
+function findBlobs(){
+  var W=img.width,H=img.height,s=Math.min(1,1100/Math.max(W,H));
+  var w=Math.round(W*s),h=Math.round(H*s);
+  var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+  var d=g.getImageData(0,0,w,h).data,gr=new Float32Array(w*h),i,x,y;
+  for(i=0;i<w*h;i++)gr[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  var I=new Float64Array((w+1)*(h+1));
+  for(y=0;y<h;y++){var rs=0;for(x=0;x<w;x++){rs+=gr[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+rs;}}
+  var R=Math.max(6,Math.round(Math.min(w,h)/45)),bin=new Uint8Array(w*h);
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    var xa=Math.max(0,x-R),xb=Math.min(w,x+R+1),ya=Math.max(0,y-R),yb=Math.min(h,y+R+1);
+    var m=(I[yb*(w+1)+xb]-I[ya*(w+1)+xb]-I[yb*(w+1)+xa]+I[ya*(w+1)+xa])/((xb-xa)*(yb-ya));
+    bin[y*w+x]=(gr[y*w+x]<m*0.82)?1:0;
+  }
+  // white interiors of bubble rings (rings may touch each other, interiors don't)
+  var lab=new Int32Array(w*h),cur=0,stack=[],comps=[];
+  for(i=0;i<w*h;i++){if(bin[i]||lab[i])continue;cur++;lab[i]=cur;stack.push(i);
+    var n=0,x0=w,x1=0,y0=h,y1=0,big=false;
+    while(stack.length){var p=stack.pop();n++;var px=p%w,py=(p/w)|0;
+      if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+      if(px>0&&!bin[p-1]&&!lab[p-1]){lab[p-1]=cur;stack.push(p-1);}
+      if(px<w-1&&!bin[p+1]&&!lab[p+1]){lab[p+1]=cur;stack.push(p+1);}
+      if(py>0&&!bin[p-w]&&!lab[p-w]){lab[p-w]=cur;stack.push(p-w);}
+      if(py<h-1&&!bin[p+w]&&!lab[p+w]){lab[p+w]=cur;stack.push(p+w);}}
+    var bw=x1-x0+1,bh=y1-y0+1;
+    if(bw<2||bh<2||bw>w/12||bh>h/12)continue;
+    if(x0===0||y0===0||x1===w-1||y1===h-1)continue;
+    comps.push({x0:x0,x1:x1,y0:y0,y1:y1,a:n});
+  }
+  // merge pieces of one interior (split by the letter)
+  comps.sort(function(a,b){return b.a-a.a;});
+  var cl=[];
+  comps.forEach(function(c){
+    var cx=(c.x0+c.x1)/2,cy=(c.y0+c.y1)/2;
+    for(var j=0;j<cl.length;j++){var k=cl[j],kx=(k.x0+k.x1)/2,ky=(k.y0+k.y1)/2,kd=Math.max(k.x1-k.x0,k.y1-k.y0);
+      if(Math.abs(cx-kx)<kd*0.6&&Math.abs(cy-ky)<kd*0.6){k.x0=Math.min(k.x0,c.x0);k.x1=Math.max(k.x1,c.x1);k.y0=Math.min(k.y0,c.y0);k.y1=Math.max(k.y1,c.y1);return;}}
+    cl.push({x0:c.x0,x1:c.x1,y0:c.y0,y1:c.y1});
+  });
+  var cs0=cl.map(function(k){var bw=k.x1-k.x0+1,bh=k.y1-k.y0+1;return{x:(k.x0+k.x1)/2,y:(k.y0+k.y1)/2,d:(bw+bh)/2,ar:bw/bh};})
+    .filter(function(c){return c.d>=4&&c.ar>0.6&&c.ar<1.6;});
+  if(cs0.length<30)return null;
+  // size mode
+  var ds=cs0.map(function(c){return c.d;}).sort(function(a,b){return a-b;}),bestD=0,bestC=0;
+  for(var q=0;q<ds.length;q++){var cnt=0;for(var j=0;j<ds.length;j++)if(Math.abs(ds[j]-ds[q])<=ds[q]*0.15)cnt++;if(cnt>bestC){bestC=cnt;bestD=ds[q];}}
+  var cs=cs0.filter(function(c){return Math.abs(c.d-bestD)<=bestD*0.3;});
+  if(cs.length<30)return null;
+  // neighbour check, scale-free: rows are ~V apart, bubbles in a row ~2V apart
+  var nn=cs.map(function(c){var m=1e9;cs.forEach(function(o){if(o!==c){var dd=Math.hypot(o.x-c.x,o.y-c.y);if(dd<m)m=dd;}});return m;}).sort(function(a,b){return a-b;});
+  var V=nn[Math.floor(nn.length/2)];
+  var ok=cs.filter(function(c){ // a near neighbour (~V) and a far one (~2V) at a right angle — any orientation
+    var nv=[],nh=[];
+    for(var j=0;j<cs.length;j++){var o=cs[j];if(o===c)continue;var dx=o.x-c.x,dy=o.y-c.y,dd=Math.hypot(dx,dy);
+      if(dd>0.75*V&&dd<1.35*V)nv.push([dx/dd,dy/dd]);else if(dd>1.5*V&&dd<2.6*V)nh.push([dx/dd,dy/dd]);}
+    for(var p=0;p<nv.length;p++)for(var q=0;q<nh.length;q++)if(Math.abs(nv[p][0]*nh[q][0]+nv[p][1]*nh[q][1])<0.3)return true;
+    return false;});
+  if(ok.length<40)return null;
+  return ok.map(function(c){return[c.x/s,c.y/s];});
+}
+function fitH(h0,iters){
+  // iterative closest point: match detected blobs to projected template bubbles, re-solve H by least squares
+  var h=h0;
+  for(var it=0;it<iters;it++){
+    var sp=dist(apply(h,T.lx[0],T.y0),apply(h,T.lx[1],T.y0))*0.45;
+    var src=[],dst=[];
+    BUBS.forEach(function(b){var p=apply(h,b.x,b.y),bi=-1,bd=sp;
+      for(var j=0;j<BLOBS.length;j++){var dd=dist(p,BLOBS[j]);if(dd<bd){bd=dd;bi=j;}}
+      if(bi>=0){src.push([b.x,b.y]);dst.push(BLOBS[bi]);}});
+    if(src.length<30)return null;
+    h=lsqH(src,dst);if(!h)return null;
+    h.matched=src.length;
+  }
+  return h;
+}
+function scoreH(h){ // number of template bubbles that land on a detected blob (tight)
+  var sp=dist(apply(h,T.lx[0],T.y0),apply(h,T.lx[1],T.y0))*0.22,n=0;
+  BUBS.forEach(function(b){var p=apply(h,b.x,b.y);for(var j=0;j<BLOBS.length;j++)if(Math.abs(p[0]-BLOBS[j][0])<sp&&Math.abs(p[1]-BLOBS[j][1])<sp){n++;break;}});
+  return n;}
+function normT(P){var mx=0,my=0;P.forEach(function(p){mx+=p[0];my+=p[1];});mx/=P.length;my/=P.length;
+  var sd=0;P.forEach(function(p){sd+=Math.hypot(p[0]-mx,p[1]-my);});sd=sd/P.length/Math.SQRT2||1;return[1/sd,mx,my];}
+function lsqH(src,dst){
+  var ts=normT(src),td=normT(dst),M=[],v=[],i,j,k;
+  for(i=0;i<8;i++){M.push([0,0,0,0,0,0,0,0]);v.push(0);}
+  for(var n=0;n<src.length;n++){
+    var x=(src[n][0]-ts[1])*ts[0],y=(src[n][1]-ts[2])*ts[0],u=(dst[n][0]-td[1])*td[0],w=(dst[n][1]-td[2])*td[0];
+    var rows=[[x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-w*x,-w*y,w]];
+    rows.forEach(function(r){for(i=0;i<8;i++){for(j=0;j<8;j++)M[i][j]+=r[i]*r[j];v[i]+=r[i]*r[8];}});
+  }
+  for(var c=0;c<8;c++){var m=c;for(var r=c+1;r<8;r++)if(Math.abs(M[r][c])>Math.abs(M[m][c]))m=r;
+    var t=M[c];M[c]=M[m];M[m]=t;t=v[c];v[c]=v[m];v[m]=t;if(Math.abs(M[c][c])<1e-12)return null;
+    for(r=0;r<8;r++){if(r===c)continue;var f=M[r][c]/M[c][c];for(k=c;k<8;k++)M[r][k]-=f*M[c][k];v[r]-=f*v[c];}}
+  var hn=[];for(c=0;c<8;c++)hn.push(v[c]/M[c][c]);hn.push(1);
+  // H = Td^-1 * Hn * Ts
+  var Ts=[ts[0],0,-ts[0]*ts[1],0,ts[0],-ts[0]*ts[2],0,0,1];
+  var Tdi=[1/td[0],0,td[1],0,1/td[0],td[2],0,0,1];
+  var R1=mul(hn,Ts),H=mul(Tdi,R1);for(i=0;i<9;i++)H[i]/=H[8];return H;
+}
+function mul(a,b){var r=[];for(var i=0;i<3;i++)for(var j=0;j<3;j++){var s=0;for(var k=0;k<3;k++)s+=a[i*3+k]*b[k*3+j];r.push(s);}return r;}
+function cornersFromH(h){return[[T.x0,T.y0],[T.x1,T.y0],[T.x1,T.y1],[T.x0,T.y1]].map(function(p){return apply(h,p[0],p[1]);});}
+function autoDetect(){
+  try{
+    BLOBS=findBlobs();if(!BLOBS)return null;
+    var tl=null,tr=null,bl=null,br=null;
+    BLOBS.forEach(function(p){var a=p[0]+p[1],b=p[0]-p[1];
+      if(!tl||a<tl[0]+tl[1])tl=p;if(!br||a>br[0]+br[1])br=p;if(!tr||b>tr[0]-tr[1])tr=p;if(!bl||b<bl[0]-bl[1])bl=p;});
+    var Y=function(r){return T.y0+T.rh*(r+0.5);};
+    var cTL=[[T.lx[0],Y(0)],[T.lx[1],Y(0)],[T.lx[0],Y(1)],[T.lx[1],Y(1)]],
+        cTR=[[T.rx[4],Y(0)],[T.rx[3],Y(0)],[T.rx[4],Y(1)],[T.rx[3],Y(1)]],
+        cBR=[[T.rx[4],Y(12)],[T.rx[3],Y(12)],[T.rx[4],Y(11)],[T.rx[1],Y(16)]],
+        cBL=[[T.lx[0],Y(16)],[T.lx[1],Y(16)],[T.lx[0],Y(15)],[T.lx[1],Y(15)]];
+    var best=null,EX=[tl,tr,br,bl];
+    for(var rot=0;rot<4;rot++){var E=[EX[rot%4],EX[(rot+1)%4],EX[(rot+2)%4],EX[(rot+3)%4]];
+    cTL.forEach(function(a){cTR.forEach(function(b){cBR.forEach(function(c){cBL.forEach(function(d){
+      var h0=solveH([a,b,c,d],E);if(!h0||h0.some(isNaN))return;
+      var h=fitH(h0,2);if(!h)return;
+      var sc=scoreH(h);if(!best||sc>best.sc)best={h:h,sc:sc};
+    });});});});}
+    if(!best)return null;
+    var h=fitH(best.h,4)||best.h;
+    if(scoreH(h)<BUBS.length*0.45)return null;
+    return cornersFromH(h);
+  }catch(e){return null;}
+}
+function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+
+/* homography template->image */
+function solveH(src,dst){
+  var A=[],B=[];
+  for(var i=0;i<4;i++){var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v);}
+  var n=8;for(var c=0;c<n;c++){var m=c;for(var r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;
+    var t=A[c];A[c]=A[m];A[m]=t;t=B[c];B[c]=B[m];B[m]=t;
+    for(r=0;r<n;r++){if(r===c)continue;var f=A[r][c]/A[c][c];for(var k=c;k<n;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c];}}
+  var h=[];for(c=0;c<n;c++)h.push(B[c]/A[c][c]);h.push(1);return h;
+}
+function apply(h,x,y){var w=h[6]*x+h[7]*y+h[8];return[(h[0]*x+h[1]*y+h[2])/w,(h[3]*x+h[4]*y+h[5])/w];}
+function curH(){return solveH([[T.x0,T.y0],[T.x1,T.y0],[T.x1,T.y1],[T.x0,T.y1]],pts);}
+
+/* drawing */
+var scale=1,drag=-1,loupe=null;
+function draw(){
+  if(!img)return;
+  var cw=$('stage').clientWidth,dpr=window.devicePixelRatio||1;
+  scale=cw/img.width;var ch=img.height*scale;
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);cv.style.height=ch+'px';
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+  ctx.drawImage(img,0,0);
+  var h=curH();
+  // outline
+  ctx.lineWidth=2/scale;ctx.strokeStyle='rgba(200,16,46,.9)';ctx.beginPath();
+  pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();ctx.stroke();
+  // inner gap lines (between tables)
+  ctx.strokeStyle='rgba(200,16,46,.5)';[477,538].forEach(function(x){var a=apply(h,x,T.y0),b=apply(h,x,T.y1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
+  // bubbles
+  ctx.strokeStyle='rgba(30,120,255,.95)';ctx.lineWidth=1.6/scale;
+  BUBS.forEach(function(b){var c=apply(h,b.x,b.y),e=apply(h,b.x+T.r,b.y),rr=dist(c,e);ctx.beginPath();ctx.arc(c[0],c[1],rr,0,7);ctx.stroke();});
+  // handles
+  pts.forEach(function(p,i){
+    ctx.fillStyle='rgba(200,16,46,.9)';ctx.beginPath();ctx.arc(p[0],p[1],11/scale,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='bold '+(12/scale)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),p[0],p[1]);
+  });
+  // loupe
+  if(drag>=0){
+    var p=pts[drag],Z=3,R=60/scale,cx=p[0]<img.width/2?img.width-R*1.2:R*1.2,cy=R*1.2;
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+    ctx.fillStyle='#000';ctx.fillRect(cx-R,cy-R,2*R,2*R);
+    ctx.drawImage(img,p[0]-R/Z,p[1]-R/Z,2*R/Z,2*R/Z,cx-R,cy-R,2*R,2*R);
+    ctx.strokeStyle='rgba(200,16,46,1)';ctx.lineWidth=1.5/scale;
+    ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+    ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=3/scale;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+  }
+}
+window.addEventListener('resize',draw);
+function evPt(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)/scale,(e.clientY-r.top)/scale];}
+var off=[0,0];
+cv.addEventListener('pointerdown',function(e){
+  if(!pts)return;var p=evPt(e),bi=-1,bd=1e9;
+  pts.forEach(function(q,i){var d=dist(p,q);if(d<bd){bd=d;bi=i;}});
+  if(bd*scale<48){drag=bi;off=[pts[bi][0]-p[0],pts[bi][1]-p[1]];cv.setPointerCapture(e.pointerId);draw();e.preventDefault();}
+});
+cv.addEventListener('pointermove',function(e){if(drag<0)return;var p=evPt(e);pts[drag]=[Math.max(0,Math.min(img.width,p[0]+off[0])),Math.max(0,Math.min(img.height,p[1]+off[1]))];draw();e.preventDefault();});
+function up(){if(drag>=0){drag=-1;draw();}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ---------- reading the marks ---------- */
+$('readBtn').onclick=function(){
+  if(!img)return;
+  var g=img.getContext('2d'),W=img.width,H=img.height,D=g.getImageData(0,0,W,H).data;
+  function lum(x,y){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return 255;var i=(y*W+x)*4;return 0.299*D[i]+0.587*D[i+1]+0.114*D[i+2];}
+  var h=curH();
+  if(BLOBS){var hr=fitH(h,4);if(hr&&scoreH(hr)>=Math.max(BUBS.length*0.45,scoreH(h))){h=hr;pts=cornersFromH(h);draw();}}
+  var res={};
+  BUBS.forEach(function(b){
+    // inner disk samples
+    var sum=0,n=0,dk=0;
+    for(var dy=-0.6;dy<=0.6001;dy+=0.1)for(var dx=-0.6;dx<=0.6001;dx+=0.1){
+      if(dx*dx+dy*dy>0.36)continue;var p=apply(h,b.x+dx*T.r,b.y+dy*T.r),v=lum(p[0],p[1]);sum+=v;n++;
+    }
+    // paper reference: points between bubbles (left/right of the circle) and above/below
+    var refs=[[-1.75,0],[1.75,0],[-1.75,-0.8],[1.75,0.8],[0,-1.08],[0,1.08]],rv=[];
+    refs.forEach(function(r){var p=apply(h,b.x+r[0]*T.r,b.y+r[1]*T.r);rv.push(lum(p[0],p[1]));});
+    rv.sort(function(a,c){return c-a;});var paper=(rv[0]+rv[1]+rv[2])/3;
+    var score=Math.max(0,(paper-sum/n)/Math.max(paper,40));
+    (res[b.item]=res[b.item]||{})[b.opt]=score;
+  });
+  // per-letter baseline (letters have different ink), then adaptive threshold on the excess
+  var base={};'ABCDE'.split('').forEach(function(o){var v=[];for(var it in res)if(res[it][o]!=null)v.push(res[it][o]);v.sort(function(a,b){return a-b;});base[o]=v[Math.floor(v.length*0.35)];});
+  var adj={},all=[];
+  for(var it in res){adj[it]={};for(var o in res[it]){var v=res[it][o]-base[o];adj[it][o]=v;all.push(v);}}
+  var low=all.filter(function(v){return v<0.08;}).map(Math.abs).sort(function(a,b){return a-b;});
+  var mad=low.length?low[Math.floor(low.length/2)]:0.02;
+  var th=Math.max(0.085,4*mad+0.03);
+  answers={};multi={};
+  ITEMS.forEach(function(it){
+    var r=adj[it],arr=Object.keys(r).map(function(o){return[o,r[o]];}).sort(function(a,b){return b[1]-a[1];});
+    var on=arr.filter(function(a){return a[1]>th;});
+    if(on.length===1)answers[it]=on[0][0];
+    else if(on.length>1){
+      if(on[0][1]-on[1][1]>Math.max(0.15,on[0][1]*0.4))answers[it]=on[0][0];
+      else multi[it]=on.map(function(a){return a[0];});
+    }
+  });
+  $('ansHint').textContent='Proqramın oxuduğu cavabları kartınla müqayisə et. Səhv oxunubsa, dairəyə toxunaraq düzəlt, sonra "Yoxla" düyməsini bas.';
+  showAnswers('Oxunan cavablar · Sınaq № '+sel.value);
+  $('answersPanel').scrollIntoView({behavior:'smooth',block:'start'});
+};
+function otsu(v){
+  var best=0,bt=0.3,n=v.length;
+  for(var t=0.1;t<0.8;t+=0.01){var a=0,b=0,sa=0,sb=0;for(var i=0;i<n;i++){if(v[i]<t){a++;sa+=v[i];}else{b++;sb+=v[i];}}
+    if(!a||!b)continue;var ma=sa/a,mb=sb/b,s=a*b*(ma-mb)*(ma-mb);if(s>best){best=s;bt=t;}}
+  return bt;
+}
+if(/^https?:$/.test(location.protocol)){
+  $('dlWrap').classList.remove('hidden');
+  if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/yoxlama/sw.js',{scope:'/yoxlama/'}).catch(function(){});}catch(e){}}
+}else{$('backLink').href='https://rashadenglish.com/#kitab';}
+window.__rn={KEYS:KEYS,answers:function(){return answers;},multi:function(){return multi;}};
+})();
+</script>
+</body>
+</html>
