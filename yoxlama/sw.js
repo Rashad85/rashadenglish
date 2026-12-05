@@ -1,5 +1,5 @@
 // «100 Sınaq» yoxlama — offline cache
-var C='rn100-v1',FILES=['/yoxlama/','/yoxlama/index.html','/yoxlama/manifest.webmanifest','/icon-192.png','/favicon.ico'];
+var C='rn100-v2',FILES=['/yoxlama/','/yoxlama/index.html','/yoxlama/manifest.webmanifest','/icon-192.png','/favicon.ico'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C;}).map(function(x){return caches.delete(x);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;
