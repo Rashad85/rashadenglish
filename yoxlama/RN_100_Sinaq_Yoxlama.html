@@ -93,6 +93,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 30px}
 <section class="panel" id="photoPanel">
   <h2>1. Cavab kartının şəklini çək</h2>
   <p class="hint">Kartı düz, yaxşı işıqlı yerə qoy və yuxarıdan çək. Hər iki cədvəl şəkildə tam görünsün.</p>
+  <details id="howVid" class="hidden" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:600;font-size:14px">▶ Necə işləyir? Videoya bax (22 san.)</summary><video src="/video/100-sinaq-yoxlama.mp4" poster="/video/100-sinaq-yoxlama.jpg" controls playsinline preload="none" style="width:100%;max-width:300px;margin-top:10px;border-radius:14px;background:#000;display:block"></video></details>
   <div class="row">
     <label class="btn" for="file">📷 Şəkil çək / seç</label>
     <input id="file" type="file" accept="image/*" class="hidden">
@@ -556,7 +557,7 @@ function otsu(v){
   return bt;
 }
 if(/^https?:$/.test(location.protocol)){
-  $('dlWrap').classList.remove('hidden');
+  $('dlWrap').classList.remove('hidden');$('howVid').classList.remove('hidden');
   if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/yoxlama/sw.js',{scope:'/yoxlama/'}).catch(function(){});}catch(e){}}
 }else{$('backLink').href='https://rashadenglish.com/#kitab';}
 window.__rn={KEYS:KEYS,answers:function(){return answers;},multi:function(){return multi;}};
