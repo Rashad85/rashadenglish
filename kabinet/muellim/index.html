@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Müəllim paneli · RN Kabinet</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any"><meta name="theme-color" content="#14213D">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kabinet.css"></head><body>
+<header><div class="w wide"><a class="br" href="/"><b>RN</b><span>Müəllim paneli</span></a><button class="btn g s" id="yb" hidden>Yenilə</button><button class="btn g s" id="cx" hidden>Çıxış</button></div></header>
+<main class="w wide" id="m"></main><dialog id="dg"></dialog>
+<script src="../config.js"></script><script src="../ortaq.js"></script><script src="metn.js"></script>
+<script>
+{
+const SS = sessionStorage; let T = LS.get("rnk_m", SS), D = null, tab = "sagird", F = { ax: "", qr: "", sn: "" };
+const A = (a, d) => api(a, { ...d, t: T });
+const bugun = (g = 0) => new Date(Date.now() + 4 * 36e5 + g * 864e5).toISOString().slice(0, 10);
+const birAy = b => { const [y, m, d] = (b && b > bugun() ? b : bugun()).split("-").map(Number), s = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(d, s))).toISOString().slice(0, 10); };
+const qruplar = () => [...new Set(D.sagird.map(s => s.qrup).filter(Boolean))].sort();
+const kime = t => t.kime === "hamı" ? "Hamı" : t.kime === "qrup" ? "Qrup: " + t.hedef : t.hedef.split(",").map(u => (D.sagird.find(s => s.u === u) || { ad: u }).ad).join(", ");
+const kilid = () => { $("yb").hidden = $("cx").hidden = !T; };
+function giris(m = "") {
+  T = null; LS.del("rnk_m", SS); kilid();
+  $("m").innerHTML = `<div class="login"><h1>Müəllim paneli</h1><form class="box" id="lf"><label>Parol<input id="p" type="password" autocomplete="current-password" required></label><p class="er" id="er" role="alert">${esc(m)}</p><button class="btn" id="go" style="width:100%">Daxil ol</button></form></div>`;
+  $("lf").onsubmit = ev => { ev.preventDefault(); mesgul($("go"), async () => { try { T = (await api("mGiris", { p: $("p").value.trim() })).t; LS.set("rnk_m", T, SS); await yukle(); } catch (e) { if ($("er")) $("er").textContent = e.message; } }); };
+}
+async function yukle() {
+  if (!D) $("m").innerHTML = '<p class="mu" role="status">Yüklənir…</p>';
+  try { D = await A("mHami"); } catch (e) { if (e.kod === "giris") return giris(e.message); $("m").innerHTML = `<div class="login box"><p>${esc(e.message)}</p></div>`; kilid(); return; }
+  kilid(); ciz();
+}
+function ciz() {
+  const tb = [["sagird", "Şagirdlər"], ["sinaq", "Sınaqlar"], ["netice", "Nəticələr"]], g = D.netice.filter(n => n.hal === "esse gözləyir").length;
+  $("m").innerHTML = `<div class="tabs" role="tablist">${tb.map(([k, a]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${a}${k === "netice" && g ? ` (${g} esse)` : ""}</button>`).join("")}</div><div id="v"></div>`;
+  ({ sagird, sinaq, netice })[tab]();
+}
+/* ---- Şagirdlər ---- */
+function sagird() {
+  $("v").innerHTML = `<div class="hd"><h1>Şagirdlər</h1><input id="ax" type="search" placeholder="Ad və ya kod" aria-label="Axtar" value="${esc(F.ax)}"><select id="qr" aria-label="Qrup"><option value="">Bütün qruplar</option>${qruplar().map(q => `<option${F.qr === q ? " selected" : ""}>${esc(q)}</option>`).join("")}</select><button class="btn" data-a="elave">Şagird əlavə et</button></div><div id="tb"></div>`;
+  const c = () => {
+    const l = D.sagird.filter(s => (!F.qr || s.qrup === F.qr) && (s.ad + s.u).toLocaleLowerCase("az").includes(F.ax.toLocaleLowerCase("az"))).sort((a, b) => a.ad.localeCompare(b.ad, "az"));
+    $("tb").innerHTML = l.length ? `<div class="tw"><table><thead><tr><th>Şagird</th><th>Qrup</th><th>Müddət</th><th>Son giriş</th><th></th></tr></thead><tbody>${l.map(s => { const b = s.bitir && s.bitir < bugun(); return `<tr><td><b>${esc(s.ad)}</b><small>${esc(s.u)}</small></td><td>${esc(s.qrup)}</td><td>${s.hal !== "aktiv" ? '<span class="pl n">Bağlıdır</span>' : b ? `<span class="pl n">Bitib: ${gun(s.bitir)}</span>` : `<span class="pl y">${s.bitir ? gun(s.bitir) + " qədər" : "Müddətsiz"}</span>`}</td><td>${gun(s.son) || "Hələ girməyib"}</td><td class="r"><button class="btn g s" data-ay="${s.u}">+1 ay</button> <button class="btn g s" data-u="${s.u}">Dəyiş</button></td></tr>`; }).join("")}</tbody></table></div>` : `<div class="box mu">${D.sagird.length ? "Uyğun şagird tapılmadı." : "Hələ şagird yoxdur. «Şagird əlavə et» düyməsi ilə başlayın."}</div>`;
+  };
+  $("ax").oninput = e => { F.ax = e.target.value; c(); }; $("qr").onchange = e => { F.qr = e.target.value; c(); }; c();
+}
+const pencere = (h, t, f) => {
+  const d = $("dg"); d.innerHTML = `<form method="dialog">${h}<p class="er" role="alert"></p><div class="ac">${t ? `<button class="btn" id="dy">${t}</button>` : ""}<button type="button" class="btn g" id="dn">Bağla</button></div></form>`;
+  $("dn").onclick = () => d.close();
+  d.firstChild.onsubmit = ev => { ev.preventDefault(); if (t) mesgul($("dy"), () => et(f)); };
+  if (!d.open) d.showModal();
+};
+const et = async f => { try { await f(); } catch (e) { if (e.kod === "giris") { $("dg").close(); return giris(e.message); } const r = $("dg").querySelector(".er"); if ($("dg").open && r) r.textContent = e.message; else pencere(`<h2>Alınmadı</h2><p>${esc(e.message)}</p>`); } };
+const qrSiyahi = () => `<datalist id="qs">${qruplar().map(q => `<option value="${esc(q)}">`).join("")}</datalist>`;
+const limitSec = v => `<label>Neçə cihazdan girə bilər<select id="dl"><option value="1">1 cihaz</option><option value="2"${v === 2 ? " selected" : ""}>2 cihaz (telefon və kompüter)</option></select></label>`;
+function elave() {
+  pencere(`<h2>Şagird əlavə et</h2><label>Ad, soyad <small>Bir neçə şagird üçün hər adı ayrı sətirdə yazın</small><textarea id="da" style="min-height:96px" required></textarea></label><div class="g2"><label>Qrup<input id="dq" list="qs" maxlength="40">${qrSiyahi()}</label><label>Bitmə tarixi<input id="db" type="date" value="${birAy()}"></label><label>WhatsApp nömrəsi <small>bir şagird üçün</small><input id="dt" type="tel" placeholder="050 123 45 67"></label>${limitSec(1)}</div>`, "Əlavə et", async () => {
+    const r = await A("mElave", { adlar: $("da").value.split("\n"), qrup: $("dq").value, bitir: $("db").value, tel: $("dt").value, limit: +$("dl").value }); yeni(r.yeni); yukle(); });
+}
+const mesaj = y => `Salam, ${y.ad.split(" ")[0]}! Şəxsi kabinetin hazırdır.\n\nSayt: https://rashadenglish.com/kabinet/\nGiriş kodu: ${y.u}\nParol: ${y.p}\n\nKodu başqasına vermə: hesab sənin cihazına bağlanır.`;
+function yeni(l) {
+  pencere(`<h2>Giriş məlumatları</h2><p class="nt">Parol yalnız indi görünür. Pəncərəni bağlamazdan əvvəl göndərin və ya kopyalayın.</p>${l.map((y, i) => `<div class="li"><div><h3>${esc(y.ad)}</h3><p>Kod: <b>${y.u}</b> · Parol: <b>${y.p}</b></p></div><a class="btn s wa" target="_blank" rel="noopener" href="https://wa.me/${esc(y.tel)}?text=${encodeURIComponent(mesaj(y))}">WhatsApp</a><button type="button" class="btn g s" data-kp="${i}">Kopyala</button></div>`).join("")}`);
+  $("dg").querySelectorAll("[data-kp]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(mesaj(l[b.dataset.kp])); b.textContent = "Kopyalandı"; } catch { b.textContent = "Alınmadı"; } });
+}
+function deyis(u) {
+  const s = D.sagird.find(x => x.u === u);
+  pencere(`<h2>${esc(s.ad)}</h2><p class="mu" style="margin-bottom:14px">Kod: ${s.u} · Bağlı cihaz: ${s.cihaz}</p><label>Ad, soyad<input id="da" value="${esc(s.ad)}" maxlength="80"></label><div class="g2"><label>Qrup<input id="dq" list="qs" value="${esc(s.qrup)}" maxlength="40">${qrSiyahi()}</label><label>Bitmə tarixi<input id="db" type="date" value="${esc(s.bitir)}"></label><label>WhatsApp nömrəsi<input id="dt" type="tel" value="${esc(s.tel)}"></label>${limitSec(s.limit)}</div><label>Giriş<select id="dh"><option value="aktiv">Açıqdır</option><option value="bağlı"${s.hal !== "aktiv" ? " selected" : ""}>Bağlıdır</option></select></label><div class="ac" style="margin:0"><button type="button" class="btn g s" id="x1">Cihazı sıfırla</button><button type="button" class="btn g s" id="x2">Yeni parol</button><button type="button" class="btn g s" id="x3">Şagirdi sil</button></div>`, "Yadda saxla", async () => {
+    await A("mDeyis", { u, ad: $("da").value, qrup: $("dq").value, bitir: $("db").value, tel: $("dt").value, limit: +$("dl").value, hal: $("dh").value }); $("dg").close(); await yukle(); });
+  $("x1").onclick = () => mesgul($("x1"), () => et(async () => { await A("mCihaz", { u }); $("dg").close(); await yukle(); }));
+  $("x2").onclick = () => mesgul($("x2"), () => et(async () => { yeni((await A("mParol", { u })).yeni); yukle(); }));
+  $("x3").onclick = () => pencere(`<h2>${esc(s.ad)} silinsin?</h2><p>Şagird bir daha daxil ola bilməyəcək. Nəticələri qalır.</p>`, "Sil", async () => { await A("mSil", { u }); $("dg").close(); await yukle(); });
+}
+/* ---- Sınaqlar ---- */
+function sinaq() {
+  $("v").innerHTML = `<div class="hd"><h1>Sınaqlar</h1><button class="btn" data-a="yeniSinaq">Yeni sınaq</button></div>${[...D.sinaq].reverse().map(s => { const t = D.teyin.filter(x => x.sid === s.id); return `<div class="box" style="margin-bottom:12px"><div class="hd" style="margin:0"><div style="margin-right:auto"><h3>${esc(s.ad)}</h3><p class="mu">${s.say} sual · ${s.deq} dəqiqə · ${s.maks} bal</p></div><button class="btn s" data-tn="${s.id}">Şagirdlərə göndər</button><button class="btn g s" data-rd="${s.id}">Redaktə</button><button class="btn g s" data-ss="${s.id}">Sil</button></div>${t.map(x => `<div class="tf" style="margin-top:10px;padding-top:12px"><span>${esc(kime(x))}<br><span class="mu">${[x.acilir && "Açılır: " + gun(x.acilir), x.son ? "Son tarix: " + gun(x.son) : "Son tarix yoxdur", "Bitirib: " + D.netice.filter(n => n.tid === x.id && n.hal !== "işləyir").length].filter(Boolean).join(" · ")}</span></span><button class="btn g s" data-ts="${x.id}">Geri götür</button></div>`).join("")}</div>`; }).join("") || '<div class="box mu">Hələ sınaq yoxdur. «Yeni sınaq» düyməsi ilə mətni yapışdırın, sistem özü suallara böləcək.</div>'}`;
+}
+async function redakte(id) {
+  let s = { ad: "", deq: 60, sual: [] }; if (id) s = await A("mSinaq", { id });
+  $("v").innerHTML = `<div class="hd"><h1>${id ? "Sınağı redaktə et" : "Yeni sınaq"}</h1><button class="btn g" data-a="sinaqGeri">Geri</button><button class="btn" id="ys">Yadda saxla</button></div><p class="er" id="er" role="alert"></p>
+  <div class="g2"><label>Sınağın adı<input id="sa" maxlength="120" value="${esc(s.ad)}" placeholder="Məsələn: General Exam 6"></label><label>Müddət, dəqiqə<input id="sd" type="number" min="1" max="600" value="${s.deq}"></label></div>
+  <details class="box" style="margin-bottom:18px;padding:12px 20px"><summary>Suallar necə yazılır?</summary><pre>1. Sualın tapşırığı
+Cümlə (istəyə bağlı)
+A) variant
+B) düzgün variant *
+İzah: istəyə bağlı
+
+2. Rəqəmli sual, variantsız
+1) birinci
+2) ikinci
+3) üçüncü
+Cavab: 1, 3
+
+3. True / False
+1) cümlə
+2) cümlə
+Cavab: T, F
+
+4. Şagird özü yazır
+Cavab: have lived | 've lived
+
+5. Esse mövzusu
+Esse: 5
+
+Əlavələr:
+Bal: 2            (yazılmasa, 1 bal)
+Mətn: …           (sualdan əvvəl oxu mətni)
+Audio: https://…  (dinləmə faylı)
+__söz__           (altından xətt)</pre></details>
+  <div class="ed"><label style="margin:0">Sınağın mətni<textarea id="st" spellcheck="false">${esc(metneCevir(s.sual))}</textarea><button type="button" class="btn g s" id="nm" style="margin-top:10px">Nümunə yaz</button></label><div><p id="pi" style="margin-bottom:10px"></p><div class="pv" id="pv"></div></div></div>`;
+  let r; const c = () => { r = metniOxu($("st").value); $("pi").innerHTML = r.xeta.length ? `<span style="color:var(--bad)">${r.xeta.slice(0, 6).map(esc).join("<br>")}${r.xeta.length > 6 ? `<br>və daha ${r.xeta.length - 6}` : ""}</span>` : `<b>${r.sual.length} sual, ${Math.round(r.sual.reduce((a, x) => a + x.b, 0) * 100) / 100} bal</b>`; $("pv").innerHTML = r.sual.map((x, k) => sualHTML({ ...x, bal: x.b }, k, x.a || "", true).replace(/Cavab: <b>/, "Düzgün cavab: <b>").replace(/ · [\d.]+ bal<\/p>/, "</p>")).join(""); };
+  let z; $("st").oninput = () => { clearTimeout(z); z = setTimeout(c, 250); }; c();
+  $("nm").onclick = () => { if (!$("st").value.trim()) { $("st").value = NUMUNE; c(); } else $("er").textContent = "Nümunə yalnız boş sahəyə yazılır."; };
+  $("ys").onclick = () => mesgul($("ys"), async () => { c(); if (r.xeta.length) { $("er").textContent = "Əvvəl göstərilən xətaları düzəldin."; return; } try { await A("mSinaqYaz", { id, ad: $("sa").value, deq: +$("sd").value, sual: r.sual }); tab = "sinaq"; await yukle(); } catch (e) { if (e.kod === "giris") $("er").textContent = "Giriş müddəti bitib. Mətni kopyalayıb yenidən daxil olun."; else $("er").textContent = e.message; } });
+}
+function teyin(sid) {
+  const s = D.sinaq.find(x => x.id === sid);
+  pencere(`<h2>${esc(s.ad)}</h2><label>Kimə<select id="tk"><option value="qrup">Qrupa</option><option value="şagird">Seçilmiş şagirdlərə</option><option value="hamı">Hamıya</option></select></label><label id="t1">Qrup<select id="tq">${qruplar().map(q => `<option>${esc(q)}</option>`).join("")}</select></label><div id="t2" style="max-height:230px;overflow:auto;margin-bottom:14px" hidden>${[...D.sagird].sort((a, b) => a.ad.localeCompare(b.ad, "az")).map(x => `<label style="display:flex;gap:10px;align-items:center;margin:0;min-height:42px"><input type="checkbox" value="${x.u}" style="width:20px;min-height:20px;margin:0">${esc(x.ad)} <small>${esc(x.qrup)}</small></label>`).join("")}</div><div class="g2"><label>Açılış vaxtı <small>boşdursa, dərhal</small><input id="ta" type="datetime-local"></label><label>Son tarix<input id="ts" type="datetime-local" value="${bugun(3)}T23:59"></label></div><label>Düzgün cavablar və izahlar<select id="tc"><option value="sonra">Son tarixdən sonra açılsın</option><option value="dərhal">Bitirən kimi açılsın</option><option value="yox">Açılmasın</option></select></label>`, "Göndər", async () => {
+    const k = $("tk").value; await A("mTeyin", { sid, kime: k, hedef: k === "qrup" ? $("tq").value : [...$("t2").querySelectorAll(":checked")].map(x => x.value).join(","), acilir: $("ta").value, son: $("ts").value, cavab: $("tc").value }); $("dg").close(); await yukle(); });
+  $("tk").onchange = () => { $("t1").hidden = $("tk").value !== "qrup"; $("t2").hidden = $("tk").value !== "şagird"; };
+}
+/* ---- Nəticələr ---- */
+function netice() {
+  $("v").innerHTML = `<div class="hd"><h1>Nəticələr</h1><select id="sn" aria-label="Sınaq"><option value="">Bütün sınaqlar</option>${[...D.sinaq].reverse().map(s => `<option value="${s.id}"${F.sn === s.id ? " selected" : ""}>${esc(s.ad)}</option>`).join("")}</select><select id="qr" aria-label="Qrup"><option value="">Bütün qruplar</option>${qruplar().map(q => `<option${F.qr === q ? " selected" : ""}>${esc(q)}</option>`).join("")}</select></div><div id="tb"></div>`;
+  const c = () => {
+    const l = D.netice.filter(n => (!F.sn || n.sid === F.sn) && (!F.qr || n.qrup === F.qr)), b = l.filter(n => n.hal !== "işləyir");
+    if (F.sn) l.sort((x, y) => (y.yekun === "" ? -1 : +y.yekun) - (x.yekun === "" ? -1 : +x.yekun)); else l.sort((x, y) => (y.bitdi || y.basladi).localeCompare(x.bitdi || x.basladi));
+    const yer = n => new Set(b.filter(x => +x.yekun > +n.yekun).map(x => +x.yekun)).size + 1;
+    $("tb").innerHTML = l.length ? `<div class="tw"><table><thead><tr>${F.sn ? "<th>Yer</th>" : ""}<th>Şagird</th>${F.sn ? "" : "<th>Sınaq</th>"}<th>Bal</th><th>Vəziyyət</th><th></th></tr></thead><tbody>${l.map(n => `<tr>${F.sn ? `<td>${n.hal === "işləyir" ? "" : yer(n)}</td>` : ""}<td><b>${esc(n.ad)}</b><small>${esc(n.qrup)}</small></td>${F.sn ? "" : `<td>${esc(n.sinaq)}</td>`}<td class="r">${n.hal === "işləyir" ? "" : `<b>${esc(n.yekun)}</b> / ${esc(n.maks)}`}</td><td><span class="pl ${n.hal === "yoxlanıb" ? "y" : n.hal === "işləyir" ? "" : "n"}">${{ "yoxlanıb": "Yoxlanıb", "işləyir": "İşləyir", "esse gözləyir": "Esse yoxlanmalıdır" }[n.hal]}</span><small>${n.hal === "işləyir" ? "Başlayıb: " + gun(n.basladi) : gun(n.bitdi)}${n.gec ? ` · ${esc(n.gec)} dəq gec göndərib` : ""}</small></td><td class="r">${n.hal === "işləyir" ? `<button class="btn g s" data-bg="${n.rid}">Bağla</button>` : `<button class="btn g s" data-n="${n.rid}">Aç</button>`}</td></tr>`).join("")}</tbody></table></div>` : '<div class="box mu">Hələ nəticə yoxdur.</div>';
+  };
+  $("sn").onchange = e => { F.sn = e.target.value; c(); }; $("qr").onchange = e => { F.qr = e.target.value; c(); }; c();
+}
+async function neticeAc(rid) {
+  const r = await A("mNetice", { rid }), em = r.sual.filter(s => s.tip === "esse").reduce((a, s) => a + s.b, 0);
+  $("v").innerHTML = `<button class="btn g s" data-a="neticeGeri">← Nəticələr</button><h1 style="margin-top:18px">${esc(r.ad)}</h1><p class="mu">${esc(r.sinaq)}</p><div class="sc"><b>${esc(r.yekun)} / ${esc(r.maks)}</b><span class="mu">Test: ${esc(r.test)}${r.esse !== "" ? " · Esse: " + esc(r.esse) : ""}</span></div><form class="box" id="qf">${em ? `<label>Esse balı <small>maksimum ${em}</small><input id="eb" inputmode="decimal" value="${esc(r.esse)}" style="max-width:140px"></label>` : ""}<label>Şagirdə rəy <small>istəyə bağlı</small><textarea id="rr" style="min-height:90px" maxlength="3000">${esc(r.rey)}</textarea></label><p class="er" id="er" role="alert"></p><div class="ac"><button class="btn" id="qy">Yadda saxla</button><button type="button" class="btn g" id="ya">Sınağı yenidən aç</button></div></form><section class="sec">${r.sual.map((s, k) => [s, k]).sort((a, b) => (b[0].tip === "esse") - (a[0].tip === "esse")).map(([s, k]) => sualHTML(s, k, s.c, true)).join("")}</section>`;
+  $("qf").onsubmit = ev => { ev.preventDefault(); mesgul($("qy"), async () => { try { await A("mQiymet", { rid, esse: em ? $("eb").value : "", rey: $("rr").value }); await yukle(); } catch (e) { if (e.kod === "giris") giris(e.message); else $("er").textContent = e.message; } }); };
+  $("ya").onclick = () => pencere(`<h2>Sınaq yenidən açılsın?</h2><p>${esc(r.ad)} üçün bu nəticə silinəcək və sınağı təzədən işləyə biləcək. Geri qaytarmaq olmur.</p>`, "Nəticəni sil və aç", async () => { await A("mYenidenAc", { rid }); $("dg").close(); await yukle(); });
+}
+$("m").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.tab) { tab = d.tab; ciz(); }
+  if (d.a === "elave") elave(); if (d.a === "yeniSinaq") redakte(); if (d.a === "sinaqGeri" || d.a === "neticeGeri") ciz();
+  if (d.u) deyis(d.u); if (d.tn) teyin(d.tn);
+  if (d.ay) mesgul(b, () => et(async () => { await A("mDeyis", { u: d.ay, bitir: birAy(D.sagird.find(s => s.u === d.ay).bitir), hal: "aktiv" }); await yukle(); }));
+  if (d.rd) mesgul(b, () => et(() => redakte(d.rd))); if (d.n) mesgul(b, () => et(() => neticeAc(d.n)));
+  if (d.ss) pencere("<h2>Sınaq silinsin?</h2><p>Sınaq və bütün göndərişləri silinəcək. Geri qaytarmaq olmur.</p>", "Sil", async () => { await A("mSinaqSil", { id: d.ss }); $("dg").close(); await yukle(); });
+  if (d.ts) pencere("<h2>Sınaq geri götürülsün?</h2><p>Başlamamış şagirdlər bu sınağı görməyəcək. Hazır nəticələr qalır.</p>", "Geri götür", async () => { await A("mTeyinSil", { id: d.ts }); $("dg").close(); await yukle(); });
+  if (d.bg) pencere("<h2>Sınaq bağlansın?</h2><p>Şagirdin serverdə saxlanmış son cavabları yoxlanacaq və davam edə bilməyəcək.</p>", "Bağla", async () => { await A("mBagla", { rid: d.bg }); $("dg").close(); await yukle(); });
+};
+$("yb").onclick = () => mesgul($("yb"), yukle); $("cx").onclick = () => { D = null; giris(); };
+if (!RN_API) $("m").innerHTML = '<div class="login box"><h2>Server hələ qoşulmayıb</h2><p class="mu">config.js faylına Apps Script linki yazılmalıdır.</p></div>'; else T ? yukle() : giris();
+}
+</script></body></html>

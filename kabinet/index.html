@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Şagird kabineti · Rəşad Nəsibov</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#14213D">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kabinet.css"></head><body>
+<header id="hd"><div class="w"><a class="br" href="/"><b>RN</b><span>Rəşad Nəsibov</span></a><button class="btn g s" id="cx" hidden>Çıxış</button></div></header>
+<main class="w" id="m"></main>
+<div id="ex" hidden><div class="bar"><div class="w"><span class="tm" id="tm" role="timer"></span><span class="st" id="st" role="status"></span><button class="btn s" id="fi">Bitir</button></div><div class="pg"><i id="pi"></i></div></div>
+<div class="w" style="padding-bottom:80px"><h1 id="en" style="margin-top:26px" tabindex="-1"></h1><div id="qs"></div><div class="ac" style="margin-top:22px"><button class="btn" id="fi2">Sınağı bitir</button></div></div></div>
+<dialog id="dg"></dialog>
+<script src="config.js"></script><script src="ortaq.js"></script>
+<script>
+{
+let T = LS.get("rnk_t"), K = null, E = null;
+const cihaz = () => { let d = LS.get("rnk_d"); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); LS.set("rnk_d", d); } return d; };
+const saat = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), p = x => String(x).padStart(2, "0"); return (h ? h + ":" : "") + p(Math.floor(s % 3600 / 60)) + ":" + p(s % 60); };
+const goster = h => { $("ex").hidden = true; $("hd").hidden = false; $("m").hidden = false; $("m").innerHTML = h; $("cx").hidden = !T; scrollTo(0, 0); };
+const xeta = e => { if (e.kod === "giris" || e.kod === "bagli") { T = null; LS.del("rnk_t"); giris(e.message); } else { goster(`<div class="login box"><h2>Alınmadı</h2><p style="margin:10px 0 18px">${esc(e.message)}</p><button class="btn" id="yn">Yenidən cəhd et</button></div>`); $("yn").onclick = kabinet; } };
+
+function giris(m = "") {
+  goster(`<div class="login"><h1>Şagird kabineti</h1><p class="mu">Giriş kodunu və parolu müəllimin verir.</p><form class="box" id="lf"><label>Giriş kodu<input id="u" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="RN…" required></label><label>Parol<input id="p" type="password" autocomplete="current-password" required></label><p class="er" id="er" role="alert">${esc(m)}</p><button class="btn" id="go" style="width:100%">Daxil ol</button></form><p class="mu" style="margin-top:16px">Kodun yoxdur və ya unutmusan? <a href="https://wa.me/994557313266">Müəllimə yaz</a></p></div>`);
+  $("lf").onsubmit = ev => { ev.preventDefault(); mesgul($("go"), async () => { try { const r = await api("giris", { u: $("u").value, p: $("p").value.trim(), d: cihaz() }); T = r.t; LS.set("rnk_t", T); await kabinet(); } catch (e) { if ($("er")) $("er").textContent = e.message; } }); };
+}
+async function kabinet() {
+  goster('<p class="mu" role="status">Kabinet açılır…</p>');
+  try { K = await api("kabinet", { t: T }); } catch (e) { return xeta(e); }
+  const aciq = K.sinaq.filter(s => s.hal === "açıq"), goz = K.sinaq.filter(s => s.hal === "gözləyir"), kec = K.sinaq.filter(s => s.hal === "keçib"), isl = K.netice.filter(n => n.hal === "işləyir"), bit = K.netice.filter(n => n.hal !== "işləyir").sort((a, b) => b.bitdi.localeCompare(a.bitdi));
+  const mel = s => `${s.say} sual · ${s.deq} dəqiqə · ${s.maks} bal`;
+  goster(`<h1>Salam, ${esc(K.ad.split(" ")[0])}!</h1><p class="mu">${[K.qrup && esc(K.qrup), K.bitir && "Kabinet " + gun(K.bitir) + " tarixinə qədər açıqdır"].filter(Boolean).join(" · ")}</p>
+  <section class="sec"><h2>Sınaqlarım</h2>${isl.map(n => `<div class="li now"><div><h3>${esc(n.ad)}</h3><p>${n.qalan > 0 ? "Davam edir, " + Math.ceil(n.qalan / 60) + " dəqiqə qalıb" : "Vaxt bitib. Açanda cavabların göndəriləcək"}</p></div><button class="btn" data-b="${n.tid}">${n.qalan > 0 ? "Davam et" : "Göndər"}</button></div>`).join("")}${aciq.map(s => `<div class="li now"><div><h3>${esc(s.ad)}</h3><p>${mel(s)}${s.son ? "<br>Son tarix: " + gun(s.son) : ""}</p></div><button class="btn" data-s="${s.tid}">Başla</button></div>`).join("")}${goz.map(s => `<div class="li"><div><h3>${esc(s.ad)}</h3><p>${mel(s)}</p></div><span class="pl">${gun(s.acilir)} açılır</span></div>`).join("")}${isl.length + aciq.length + goz.length ? "" : '<div class="box mu">Hazırda işləməli sınaq yoxdur. Müəllimin yeni sınaq göndərəndə burada görünəcək.</div>'}</section>
+  ${bit.length ? `<section class="sec"><h2>Nəticələrim</h2>${bit.map(n => `<div class="li"><div><h3>${esc(n.ad)}</h3><p>${gun(n.bitdi)}${n.hal === "esse gözləyir" ? " · Esse hələ yoxlanmayıb" : ""}</p></div><span class="bal">${esc(n.yekun)} / ${esc(n.maks)}</span><button class="btn g s" data-r="${n.rid}">Bax</button></div>`).join("")}</section>` : ""}
+  ${kec.length ? `<section class="sec"><h2>Buraxılmış sınaqlar</h2>${kec.map(s => `<div class="li"><div><h3>${esc(s.ad)}</h3><p>Son tarix ${gun(s.son)} idi</p></div></div>`).join("")}</section>` : ""}`);
+}
+$("m").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.r) netice(b.dataset.r);
+  if (b.dataset.b) mesgul(b, () => basla(b.dataset.b));
+  if (b.dataset.s) { const s = K.sinaq.find(x => x.tid === b.dataset.s);
+    sorus(`<h2>${esc(s.ad)}</h2><p>${s.say} sual, ${s.deq} dəqiqə. Başlayandan sonra vaxt dayanmır, səhifəni bağlasan da. Sınağı bir dəfə işləmək olar.</p>`, "Başla", () => basla(s.tid)); }
+  if (b.id === "ge") kabinet();
+};
+function sorus(h, t, f) {
+  const d = $("dg"); d.innerHTML = `${h}<p class="er" role="alert"></p><div class="ac"><button class="btn" id="dy">${t}</button><button class="btn g" id="dn">Geri</button></div>`;
+  $("dn").onclick = () => d.close(); $("dy").onclick = () => mesgul($("dy"), async () => { try { await f(); d.close(); } catch (e) { if (e.kod === "giris" || e.kod === "bagli") { d.close(); xeta(e); } else d.querySelector(".er").textContent = e.message; } });
+  if (!d.open) d.showModal();
+}
+async function basla(tid) {
+  let r; try { r = await api("basla", { t: T, tid }); } catch (e) { if ($("dg").open) throw e; return xeta(e); }
+  const l = JSON.parse(LS.get("rnk_c_" + r.rid) || "null");
+  E = { ...r, c: { ...r.cavab, ...(l || {}) }, son: performance.now() + r.qalan * 1000, bas: Date.now() + r.qalan * 1000, kirli: !!l, bitir: false };
+  $("m").hidden = true; $("hd").hidden = true; $("ex").hidden = false; $("en").textContent = r.ad; $("st").textContent = "";
+  $("qs").innerHTML = r.sual.map((s, k) => sualHTML(s, k, E.c[k] || "", false)).join("");
+  scrollTo(0, 0); $("en").focus({ preventScroll: true }); say(); clearInterval(E0); E0 = setInterval(tik, 500); clearInterval(E1); E1 = setInterval(saxla, 80000 + Math.random() * 20000); tik();
+}
+let E0, E1;
+const dolu = () => E.sual.filter((s, k) => { const c = E.c[k] || ""; return s.tip === "tf" ? c && !c.includes("-") : c.trim(); }).length;
+const say = () => { $("pi").style.width = dolu() / E.sual.length * 100 + "%"; $("st").textContent = `${dolu()} / ${E.sual.length} cavab`; };
+/* Telefon yuxuya gedəndə performance dayana bilər, ona görə iki saatdan az qalanı götürülür */
+const qalan = () => Math.min(E.son - performance.now(), E.bas - Date.now()) / 1000;
+function tik() { if (!E) return; const q = qalan(); $("tm").textContent = saat(q); $("tm").classList.toggle("az", q < 300); if (q <= 0 && !E.bitir) { if ($("dg").open) $("dg").close(); son(); } }
+function yaz(k, v) { E.c[k] = v; E.kirli = true; LS.set("rnk_c_" + E.rid, JSON.stringify(E.c)); say(); }
+async function saxla() {
+  if (!E || !E.kirli || E.bitir) return; E.kirli = false; const x = E;
+  try { const r = await api("saxla", { t: T, rid: x.rid, c: x.c }, 1); x.bas = Date.now() + r.qalan * 1000; x.son = performance.now() + r.qalan * 1000; }
+  catch (e) { x.kirli = true; if (E === x && e.kod === "bitib") { dur(); netice(x.rid); } }
+}
+$("qs").onclick = ev => {
+  const b = ev.target.closest(".op button"); if (!b || E.bitir) return;
+  const k = +b.closest(".q").dataset.k, s = E.sual[k], v = b.dataset.v, c = E.c[k] || "";
+  if (s.tip === "reqem") { const n = c.includes(v) ? c.replace(v, "") : [...c + v].sort().join(""); b.setAttribute("aria-pressed", n.includes(v)); return yaz(k, n); }
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b && on));
+  if (s.tip === "tf") { const a = [...c.padEnd(s.i.length, "-")]; a[+b.closest(".tf").dataset.i] = on ? v : "-"; const n = a.join(""); return yaz(k, /^-+$/.test(n) ? "" : n); }
+  yaz(k, on ? v : "");
+};
+$("qs").oninput = ev => { if (!ev.target.matches("[data-w]") || E.bitir) return; const q = ev.target.closest(".q"), n = q.querySelector("[data-n]"); yaz(+q.dataset.k, ev.target.value); if (n) n.textContent = soz(ev.target.value) + " söz"; };
+$("fi").onclick = $("fi2").onclick = () => { const b = E.sual.length - dolu(); sorus(`<h2>Sınağı bitirirsən?</h2><p>${b ? `<b>${b} sual cavabsızdır.</b> ` : "Bütün suallara cavab vermisən. "}Bitirəndən sonra cavabları dəyişmək olmaz.</p>`, "Bitir", () => son(true)); };
+const dur = () => { clearInterval(E0); clearInterval(E1); E = null; };
+async function son(oz) {
+  if (!E || E.bitir) return; E.bitir = true; const x = E;
+  $("qs").inert = true; if (!oz) $("st").textContent = "Vaxt bitdi, cavablar göndərilir…";
+  try { await api("bitir", { t: T, rid: x.rid, c: x.c }, 5); LS.del("rnk_c_" + x.rid); dur(); $("qs").inert = false; netice(x.rid); }
+  catch (e) {
+    $("qs").inert = false;
+    if (e.kod === "giris" || e.kod === "bagli") { dur(); return xeta(e); }
+    if (oz) { x.bitir = false; throw e; }
+    sorus(`<h2>Cavablar hələ göndərilməyib</h2><p>Cavabların bu cihazda saxlanılıb. İnterneti yoxla və yenidən göndər.</p>`, "Yenidən göndər", async () => { await api("bitir", { t: T, rid: x.rid, c: x.c }, 3); LS.del("rnk_c_" + x.rid); dur(); netice(x.rid); });
+  }
+}
+async function netice(rid) {
+  goster('<p class="mu" role="status">Nəticə açılır…</p>');
+  let r; try { r = await api("netice", { t: T, rid }); } catch (e) { return xeta(e); }
+  goster(`<button class="btn g s" id="ge">← Kabinetim</button><h1 style="margin-top:20px">${esc(r.ad)}</h1><div class="sc"><b>${esc(r.yekun)} / ${esc(r.maks)}</b><span class="mu">Test: ${esc(r.test)}${r.esse !== "" ? " · Esse: " + esc(r.esse) : ""} · ${gun(r.bitdi)}</span></div>
+  ${r.hal === "esse gözləyir" ? '<p class="nt">Esseni müəllimin yoxlayacaq, balı sonra əlavə olunacaq.</p>' : ""}${r.rey ? `<div class="nt"><b>Müəllimin rəyi</b><p style="white-space:pre-wrap">${esc(r.rey)}</p></div>` : ""}
+  ${r.sual ? `<section class="sec"><h2>Cavabların təhlili</h2>${r.sual.map((s, k) => sualHTML(s, k, s.c, true)).join("")}</section>` : `<p class="nt">${r.cavabHal === "sonra" && r.son ? "Düzgün cavablar və izahlar sınaq hamı üçün bağlanandan sonra açılacaq. Son tarix: " + gun(r.son) + "." : "Düzgün cavabları müəllimin dərsdə izah edəcək."}</p>`}`);
+}
+$("cx").onclick = () => mesgul($("cx"), async () => { try { await api("cixis", { t: T }, 1); } catch {} T = null; LS.del("rnk_t"); giris(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) saxla(); });
+if (!RN_API) goster('<div class="login box"><h2>Kabinet hazırlanır</h2><p class="mu">Tezliklə açılacaq.</p></div>'); else T ? kabinet() : giris();
+}
+</script></body></html>
