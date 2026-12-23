@@ -10,6 +10,7 @@
 <div id="ex" hidden><div class="bar"><div class="w"><span class="tm" id="tm" role="timer"></span><span class="st" id="st" role="status"></span><button class="btn s" id="fi">Bitir</button></div><div class="pg"><i id="pi"></i></div></div>
 <div class="w" style="padding-bottom:80px"><h1 id="en" style="margin-top:26px" tabindex="-1"></h1><div id="qs"></div><div class="ac" style="margin-top:22px"><button class="btn" id="fi2">Sınağı bitir</button></div></div></div>
 <nav class="mn" id="mn" aria-label="Kabinet menyusu" hidden></nav>
+<div class="nis" id="ns" aria-hidden="true" hidden></div><div class="ort" id="ot" hidden><p><b>Səhifə gizlədilib</b><br>Davam etmək üçün bura toxun.</p></div>
 <dialog id="dg"></dialog>
 <script src="config.js"></script><script src="ortaq.js"></script>
 <script>
@@ -17,7 +18,7 @@
 let T = LS.get("rnk_t"), K = null, E = null;
 const cihaz = () => { let d = LS.get("rnk_d"); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, "0")).join(""); LS.set("rnk_d", d); } return d; };
 const saat = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), p = x => String(x).padStart(2, "0"); return (h ? h + ":" : "") + p(Math.floor(s % 3600 / 60)) + ":" + p(s % 60); };
-const goster = (h, mn) => { $("ex").hidden = true; $("hd").hidden = false; $("m").hidden = false; $("m").innerHTML = h; $("mn").hidden = $("av").hidden = !mn; document.body.classList.toggle("mnl", !!mn); scrollTo(0, 0); };
+const goster = (h, mn) => { $("ex").hidden = true; $("hd").hidden = false; $("m").hidden = false; $("m").innerHTML = h; qoru(false); $("mn").hidden = $("av").hidden = !mn; document.body.classList.toggle("mnl", !!mn); scrollTo(0, 0); };
 const xeta = e => { if (e.kod === "giris" || e.kod === "bagli") { T = null; LS.del("rnk_t"); giris(e.message); } else { goster(`<div class="login box"><h2>Alınmadı</h2><p style="margin:10px 0 18px">${esc(e.message)}</p><button class="btn" id="yn">Yenidən cəhd et</button></div>`); $("yn").onclick = kabinet; } };
 
 function giris(m = "") {
@@ -74,6 +75,19 @@ async function kicilt(f) {
   }
   throw new Error("Şəkil çox böyükdür. Başqa şəkil seç.");
 }
+/* Ekran şəklinə qarşı: brauzer onu tam bağlaya bilmir, ona görə hər ekranda şagirdin adı və kodu görünür */
+const qoru = on => {
+  document.body.classList.toggle("qor", on); $("ns").hidden = !on; $("ot").hidden = true; if (!on) return;
+  const t = `${K.ad} · ${T.split(".")[0]}`, w = Math.max(230, t.length * 10 + 40);
+  const sv = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="130"><text x="50%" y="50%" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="600" fill="#7A7F8C" fill-opacity=".3" transform="rotate(-20 ${w / 2} 65)">${esc(t)}</text></svg>`;
+  $("ns").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(sv).replace(/'/g, "%27")}")`;
+};
+const qorunur = () => document.body.classList.contains("qor"), ortul = () => { if (qorunur()) $("ot").hidden = false; };
+addEventListener("blur", ortul); document.addEventListener("visibilitychange", () => { if (document.hidden) ortul(); });
+addEventListener("focus", () => { $("ot").hidden = true; }); $("ot").onclick = () => { $("ot").hidden = true; };
+["copy", "cut", "contextmenu", "dragstart"].forEach(x => document.addEventListener(x, ev => { if (qorunur() && !(ev.target.closest && ev.target.closest("[data-w]"))) ev.preventDefault(); }));
+addEventListener("keydown", ev => { if (qorunur() && ((ev.ctrlKey || ev.metaKey) && ["p", "s"].includes(ev.key.toLowerCase()))) ev.preventDefault(); });
+addEventListener("keyup", ev => { if (qorunur() && ev.key === "PrintScreen") { ortul(); try { navigator.clipboard.writeText("").catch(() => {}); } catch {} } });
 addEventListener("popstate", () => { if (K && T && !E) ciz(); });
 $("mn").addEventListener("click", () => setTimeout(() => { if (K && T && !E && acNet) ciz(); }));
 $("m").onclick = ev => {
@@ -93,7 +107,7 @@ async function basla(tid) {
   let r; try { r = await api("basla", { t: T, tid }); } catch (e) { if ($("dg").open) throw e; return xeta(e); }
   const l = JSON.parse(LS.get("rnk_c_" + r.rid) || "null");
   E = { ...r, c: { ...r.cavab, ...(l || {}) }, son: performance.now() + r.qalan * 1000, bas: Date.now() + r.qalan * 1000, kirli: !!l, bitir: false };
-  $("m").hidden = true; $("hd").hidden = true; $("mn").hidden = true; document.body.classList.remove("mnl"); $("ex").hidden = false; $("en").textContent = r.ad; $("st").textContent = "";
+  $("m").hidden = true; $("hd").hidden = true; $("mn").hidden = true; document.body.classList.remove("mnl"); qoru(true); $("ex").hidden = false; $("en").textContent = r.ad; $("st").textContent = "";
   $("qs").innerHTML = r.sual.map((s, k) => sualHTML(s, k, E.c[k] || "", false)).join("");
   scrollTo(0, 0); $("en").focus({ preventScroll: true }); say(); clearInterval(E0); E0 = setInterval(tik, 500); clearInterval(E1); E1 = setInterval(saxla, 80000 + Math.random() * 20000); tik();
 }
@@ -138,6 +152,7 @@ async function netice(rid) {
   goster(`<button class="btn g s" id="ge">← Nəticələrim</button><h1 style="margin-top:20px">${esc(r.ad)}</h1><div class="sc"><b>${esc(r.yekun)} / ${esc(r.maks)}</b><span class="mu">Test: ${esc(r.test)}${r.esse !== "" ? " · Esse: " + esc(r.esse) : ""} · ${gun(r.bitdi)}</span></div>
   ${r.hal === "esse gözləyir" ? '<p class="nt">Esseni müəllimin yoxlayacaq, balı sonra əlavə olunacaq.</p>' : ""}${r.rey ? `<div class="nt"><b>Müəllimin rəyi</b><p style="white-space:pre-wrap">${esc(r.rey)}</p></div>` : ""}
   ${r.sual ? `<section class="sec"><h2>Cavabların təhlili</h2>${r.sual.map((s, k) => sualHTML(s, k, s.c, true)).join("")}</section>` : `<p class="nt">${r.cavabHal === "sonra" && r.son ? "Düzgün cavablar və izahlar sınaq hamı üçün bağlanandan sonra açılacaq. Son tarix: " + gun(r.son) + "." : "Düzgün cavabları müəllimin dərsdə izah edəcək."}</p>`}`, !!K && !!$("mn").innerHTML);
+  if (r.sual && K) qoru(true);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) saxla(); });
 if (!RN_API) goster('<div class="login box"><h2>Kabinet hazırlanır</h2><p class="mu">Tezliklə açılacaq.</p></div>'); else T ? kabinet() : giris();
