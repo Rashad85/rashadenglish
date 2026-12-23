@@ -54,11 +54,14 @@ const SEH = {
   mesq() { return `<h1>Məşq</h1><p class="mu">Saytdakı pulsuz məşqlər. Bunların nəticəsi kabinetə yazılmır.</p><section class="sec">${[["/oyun.html", "Qrammatika sınaqları", "Mövzular üzrə suallar və reytinq"], ["/#sozler", "RN Vocabulary", "Söz ehtiyatını artır"], ["/9-sinif-qrammatika/", "9-cu sinif: 100 test", "Qrammatika üzrə izahlı testlər"], ["/#gunun-suali", "Günün sualı", "Hər gün bir sual"], ["/#esse", "Esse və Story yoxlama", "Yazını göndərməzdən əvvəl yoxla"]].map(x => `<a class="li" href="${x[0]}"><div><h3>${x[1]}</h3><p>${x[2]}</p></div><span aria-hidden="true">→</span></a>`).join("")}</section>`; },
   profil() { return `<h1>Profilim</h1><section class="sec box pr">${sekil("c")}<div><h2>${esc(K.ad)}</h2>${K.foto === undefined ? "" : `<div class="ac" style="margin-top:12px"><label class="btn s" style="margin:0">${FT ? "Şəkli dəyiş" : "Şəkil əlavə et"}<input type="file" id="ff" accept="image/*" class="gz"></label>${FT ? '<button class="btn g s" id="fs">Şəkli sil</button>' : ""}</div><p class="er" id="fe" role="alert"></p><p class="mu" style="font-size:.93rem">Şəklini yalnız sən və müəllimin görür.</p>`}</div></section><dl class="box bl"><div><dt>Qrup</dt><dd>${esc(K.qrup) || "Yoxdur"}</dd></div><div><dt>Giriş kodu</dt><dd>${esc(T.split(".")[0])}</dd></div><div><dt>Kabinet açıqdır</dt><dd>${K.bitir ? gun(K.bitir) + " tarixinə qədər" : "Müddətsiz"}</dd></div></dl><div class="ac" style="margin-top:20px"><a class="btn g" href="https://wa.me/994557313266">Müəllimə yaz</a><button class="btn g" id="cx">Çıxış</button></div>`; }
 };
-function ciz() {
-  acNet = false; const h = location.hash.slice(1), b = SEH[h] ? h : "ana", n = isleyir().length + K.sinaq.filter(s => s.hal === "açıq").length;
+const bolme = () => { const h = location.hash.slice(1); return SEH[h] ? h : "ana"; };
+function menyu() {
+  const b = bolme(), n = isleyir().length + K.sinaq.filter(s => s.hal === "açıq").length;
   $("av").innerHTML = sekil("a");
   $("mn").innerHTML = `<div class="w">${BOL.map(([k, a]) => `<a href="#${k}"${k === b ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[k]}</svg><span>${a}</span>${k === "sinaqlar" && n ? `<b aria-label="${n} yeni">${n}</b>` : ""}</a>`).join("")}</div>`;
-  goster(SEH[b](), true);
+}
+function ciz() {
+  acNet = false; menyu(); goster(SEH[bolme()](), true);
   if ($("cx")) $("cx").onclick = () => mesgul($("cx"), async () => { try { await api("cixis", { t: T }, 1); } catch {} T = null; K = null; FT = ""; LS.del("rnk_t"); LS.del("rnk_f"); giris(); });
   if ($("ff")) $("ff").onchange = async ev => { const f = ev.target.files[0]; if (!f) return; $("fe").textContent = "Şəkil yüklənir…"; try { const d = await kicilt(f), r = await api("fotoYaz", { t: T, foto: d }); FT = d; K.foto = r.v; LS.set("rnk_f", JSON.stringify({ v: r.v, foto: d })); ciz(); } catch (e) { if (e.kod === "giris" || e.kod === "bagli") return xeta(e); if ($("fe")) $("fe").textContent = e.message; } };
   if ($("fs")) $("fs").onclick = () => mesgul($("fs"), async () => { try { await api("fotoSil", { t: T }); FT = ""; K.foto = ""; LS.del("rnk_f"); ciz(); } catch (e) { $("fe").textContent = e.message; } });
@@ -153,6 +156,8 @@ async function netice(rid) {
   ${r.hal === "esse gözləyir" ? '<p class="nt">Esseni müəllimin yoxlayacaq, balı sonra əlavə olunacaq.</p>' : ""}${r.rey ? `<div class="nt"><b>Müəllimin rəyi</b><p style="white-space:pre-wrap">${esc(r.rey)}</p></div>` : ""}
   ${r.sual ? `<section class="sec"><h2>Cavabların təhlili</h2>${r.sual.map((s, k) => sualHTML(s, k, s.c, true, r.maks)).join("")}</section>` : `<p class="nt">${r.cavabHal === "sonra" && r.son ? "Düzgün cavablar və izahlar sınaq hamı üçün bağlanandan sonra açılacaq. Son tarix: " + gun(r.son) + "." : "Düzgün cavabları müəllimin dərsdə izah edəcək."}</p>`}`, !!K && !!$("mn").innerHTML);
   if (r.sual && K) qoru(true);
+  /* Sınaq yenicə bitibsə, menyudakı siyahılar da yenilənir */
+  if (K && !bitmis().some(n => n.rid === rid)) try { K = await api("kabinet", { t: T }); if (acNet) menyu(); } catch {}
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) saxla(); });
 if (!RN_API) goster('<div class="login box"><h2>Kabinet hazırlanır</h2><p class="mu">Tezliklə açılacaq.</p></div>'); else T ? kabinet() : giris();
