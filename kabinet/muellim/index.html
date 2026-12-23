@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../kabinet.css"></head><body>
 <header><div class="w wide"><a class="br" href="/"><b>RN</b><span>Müəllim paneli</span></a><button class="btn g s" id="yb" hidden>Yenilə</button><button class="btn g s" id="cx" hidden>Çıxış</button></div></header>
 <main class="w wide" id="m"></main><dialog id="dg"></dialog>
-<script src="../config.js"></script><script src="../ortaq.js"></script><script src="metn.js"></script>
+<script src="../config.js"></script><script src="../ortaq.js"></script><script src="metn.js"></script><script src="esse.js"></script>
 <script>
 {
 const SS = sessionStorage; let T = LS.get("rnk_m", SS), D = null, tab = "sagird", F = { ax: "", qr: "", sn: "" };
@@ -71,7 +71,7 @@ function deyis(u) {
 }
 /* ---- Sınaqlar ---- */
 function sinaq() {
-  $("v").innerHTML = `<div class="hd"><h1>Sınaqlar</h1><button class="btn" data-a="yeniSinaq">Yeni sınaq</button></div>${[...D.sinaq].reverse().map(s => { const t = D.teyin.filter(x => x.sid === s.id); return `<div class="box" style="margin-bottom:12px"><div class="hd" style="margin:0"><div style="margin-right:auto"><h3>${esc(s.ad)}</h3><p class="mu">${s.say} sual · ${s.deq} dəqiqə · ${s.maks} bal</p></div><button class="btn s" data-tn="${s.id}">Şagirdlərə göndər</button><button class="btn g s" data-rd="${s.id}">Redaktə</button><button class="btn g s" data-ss="${s.id}">Sil</button></div>${t.map(x => `<div class="tf" style="margin-top:10px;padding-top:12px"><span>${esc(kime(x))}<br><span class="mu">${[x.acilir && "Açılır: " + gun(x.acilir), x.son ? "Son tarix: " + gun(x.son) : "Son tarix yoxdur", "Bitirib: " + D.netice.filter(n => n.tid === x.id && n.hal !== "işləyir").length].filter(Boolean).join(" · ")}</span></span><button class="btn g s" data-ts="${x.id}">Geri götür</button></div>`).join("")}</div>`; }).join("") || '<div class="box mu">Hələ sınaq yoxdur. «Yeni sınaq» düyməsi ilə mətni yapışdırın, sistem özü suallara böləcək.</div>'}`;
+  $("v").innerHTML = `<div class="hd"><h1>Sınaqlar</h1><button class="btn" data-a="yeniSinaq">Yeni sınaq</button></div>${[...D.sinaq].reverse().map(s => { const t = D.teyin.filter(x => x.sid === s.id); return `<div class="box" style="margin-bottom:12px"><div class="hd" style="margin:0"><div style="margin-right:auto"><h3>${esc(s.ad)}</h3><p class="mu">${s.say} sual · ${s.deq} dəqiqə · 100 bal</p></div><button class="btn s" data-tn="${s.id}">Şagirdlərə göndər</button><button class="btn g s" data-rd="${s.id}">Redaktə</button><button class="btn g s" data-ss="${s.id}">Sil</button></div>${t.map(x => `<div class="tf" style="margin-top:10px;padding-top:12px"><span>${esc(kime(x))}<br><span class="mu">${[x.acilir && "Açılır: " + gun(x.acilir), x.son ? "Son tarix: " + gun(x.son) : "Son tarix yoxdur", "Bitirib: " + D.netice.filter(n => n.tid === x.id && n.hal !== "işləyir").length].filter(Boolean).join(" · ")}</span></span><button class="btn g s" data-ts="${x.id}">Geri götür</button></div>`).join("")}</div>`; }).join("") || '<div class="box mu">Hələ sınaq yoxdur. «Yeni sınaq» düyməsi ilə mətni yapışdırın, sistem özü suallara böləcək.</div>'}`;
 }
 async function redakte(id) {
   let s = { ad: "", deq: 60, sual: [] }; if (id) s = await A("mSinaq", { id });
@@ -106,7 +106,7 @@ Mətn: …           (sualdan əvvəl oxu mətni)
 Audio: https://…  (dinləmə faylı)
 __söz__           (altından xətt)</pre></details>
   <div class="ed"><label style="margin:0">Sınağın mətni<textarea id="st" spellcheck="false">${esc(metneCevir(s.sual))}</textarea><button type="button" class="btn g s" id="nm" style="margin-top:10px">Nümunə yaz</button></label><div><p id="pi" style="margin-bottom:10px"></p><div class="pv" id="pv"></div></div></div>`;
-  let r; const c = () => { r = metniOxu($("st").value); $("pi").innerHTML = r.xeta.length ? `<span style="color:var(--bad)">${r.xeta.slice(0, 6).map(esc).join("<br>")}${r.xeta.length > 6 ? `<br>və daha ${r.xeta.length - 6}` : ""}</span>` : `<b>${r.sual.length} sual, ${Math.round(r.sual.reduce((a, x) => a + x.b, 0) * 100) / 100} bal</b>`; $("pv").innerHTML = r.sual.map((x, k) => sualHTML({ ...x, bal: x.b }, k, x.a || "", true).replace(/Cavab: <b>/, "Düzgün cavab: <b>").replace(/ · [\d.]+ bal<\/p>/, "</p>")).join(""); };
+  let r; const c = () => { r = metniOxu($("st").value); $("pi").innerHTML = r.xeta.length ? `<span style="color:var(--bad)">${r.xeta.slice(0, 6).map(esc).join("<br>")}${r.xeta.length > 6 ? `<br>və daha ${r.xeta.length - 6}` : ""}</span>` : `<b>${r.sual.length} sual, 100 bal üzərindən</b>`; $("pv").innerHTML = r.sual.map((x, k) => sualHTML({ ...x, bal: x.b }, k, x.a || "", true).replace(/Cavab: <b>/, "Düzgün cavab: <b>").replace(/ · [\d.]+ bal<\/p>/, "</p>")).join(""); };
   let z; $("st").oninput = () => { clearTimeout(z); z = setTimeout(c, 250); }; c();
   $("nm").onclick = () => { if (!$("st").value.trim()) { $("st").value = NUMUNE; c(); } else $("er").textContent = "Nümunə yalnız boş sahəyə yazılır."; };
   $("ys").onclick = () => mesgul($("ys"), async () => { c(); if (r.xeta.length) { $("er").textContent = "Əvvəl göstərilən xətaları düzəldin."; return; } try { await A("mSinaqYaz", { id, ad: $("sa").value, deq: +$("sd").value, sual: r.sual }); tab = "sinaq"; await yukle(); } catch (e) { if (e.kod === "giris") $("er").textContent = "Giriş müddəti bitib. Mətni kopyalayıb yenidən daxil olun."; else $("er").textContent = e.message; } });
@@ -127,25 +127,47 @@ function teyin(sid) {
 }
 /* ---- Nəticələr ---- */
 function netice() {
-  $("v").innerHTML = `<div class="hd"><h1>Nəticələr</h1><select id="sn" aria-label="Sınaq"><option value="">Bütün sınaqlar</option>${[...D.sinaq].reverse().map(s => `<option value="${s.id}"${F.sn === s.id ? " selected" : ""}>${esc(s.ad)}</option>`).join("")}</select><select id="qr" aria-label="Qrup"><option value="">Bütün qruplar</option>${qruplar().map(q => `<option${F.qr === q ? " selected" : ""}>${esc(q)}</option>`).join("")}</select></div><div id="tb"></div>`;
+  $("v").innerHTML = `<div class="hd"><h1>Nəticələr</h1>${D.netice.some(n => n.hal === "esse gözləyir") ? `<button class="btn" data-a="esseHami">Esseləri avtomatik yoxla (${D.netice.filter(n => n.hal === "esse gözləyir").length})</button>` : ""}<select id="sn" aria-label="Sınaq"><option value="">Bütün sınaqlar</option>${[...D.sinaq].reverse().map(s => `<option value="${s.id}"${F.sn === s.id ? " selected" : ""}>${esc(s.ad)}</option>`).join("")}</select><select id="qr" aria-label="Qrup"><option value="">Bütün qruplar</option>${qruplar().map(q => `<option${F.qr === q ? " selected" : ""}>${esc(q)}</option>`).join("")}</select></div><div id="tb"></div>`;
   const c = () => {
     const l = D.netice.filter(n => (!F.sn || n.sid === F.sn) && (!F.qr || n.qrup === F.qr)), b = l.filter(n => n.hal !== "işləyir");
     if (F.sn) l.sort((x, y) => (y.yekun === "" ? -1 : +y.yekun) - (x.yekun === "" ? -1 : +x.yekun)); else l.sort((x, y) => (y.bitdi || y.basladi).localeCompare(x.bitdi || x.basladi));
     const yer = n => new Set(b.filter(x => +x.yekun > +n.yekun).map(x => +x.yekun)).size + 1;
-    $("tb").innerHTML = l.length ? `<div class="tw"><table><thead><tr>${F.sn ? "<th>Yer</th>" : ""}<th>Şagird</th>${F.sn ? "" : "<th>Sınaq</th>"}<th>Bal</th><th>Vəziyyət</th><th></th></tr></thead><tbody>${l.map(n => `<tr>${F.sn ? `<td>${n.hal === "işləyir" ? "" : yer(n)}</td>` : ""}<td><b>${esc(n.ad)}</b><small>${esc(n.qrup)}</small></td>${F.sn ? "" : `<td>${esc(n.sinaq)}</td>`}<td class="r">${n.hal === "işləyir" ? "" : `<b>${esc(n.yekun)}</b> / ${esc(n.maks)}`}</td><td><span class="pl ${n.hal === "yoxlanıb" ? "y" : n.hal === "işləyir" ? "" : "n"}">${{ "yoxlanıb": "Yoxlanıb", "işləyir": "İşləyir", "esse gözləyir": "Esse yoxlanmalıdır" }[n.hal]}</span><small>${n.hal === "işləyir" ? "Başlayıb: " + gun(n.basladi) : gun(n.bitdi)}${n.gec ? ` · ${esc(n.gec)} dəq gec göndərib` : ""}</small></td><td class="r">${n.hal === "işləyir" ? `<button class="btn g s" data-bg="${n.rid}">Bağla</button>` : `<button class="btn g s" data-n="${n.rid}">Aç</button>`}</td></tr>`).join("")}</tbody></table></div>` : '<div class="box mu">Hələ nəticə yoxdur.</div>';
+    $("tb").innerHTML = l.length ? `<div class="tw"><table><thead><tr>${F.sn ? "<th>Yer</th>" : ""}<th>Şagird</th>${F.sn ? "" : "<th>Sınaq</th>"}<th>Bal</th><th>Vəziyyət</th><th></th></tr></thead><tbody>${l.map(n => `<tr>${F.sn ? `<td>${n.hal === "işləyir" ? "" : yer(n)}</td>` : ""}<td><b>${esc(n.ad)}</b><small>${esc(n.qrup)}</small></td>${F.sn ? "" : `<td>${esc(n.sinaq)}</td>`}<td class="r">${n.hal === "işləyir" ? "" : `<b>${yuz(n.yekun, n.maks)}</b> / 100`}</td><td><span class="pl ${n.hal === "yoxlanıb" ? "y" : n.hal === "işləyir" ? "" : "n"}">${{ "yoxlanıb": "Yoxlanıb", "işləyir": "İşləyir", "esse gözləyir": "Esse yoxlanmalıdır" }[n.hal]}</span><small>${n.hal === "işləyir" ? "Başlayıb: " + gun(n.basladi) : gun(n.bitdi)}${n.gec ? ` · ${esc(n.gec)} dəq gec göndərib` : ""}</small></td><td class="r">${n.hal === "işləyir" ? `<button class="btn g s" data-bg="${n.rid}">Bağla</button>` : `<button class="btn g s" data-n="${n.rid}">Aç</button>`}</td></tr>`).join("")}</tbody></table></div>` : '<div class="box mu">Hələ nəticə yoxdur.</div>';
   };
   $("sn").onchange = e => { F.sn = e.target.value; c(); }; $("qr").onchange = e => { F.qr = e.target.value; c(); }; c();
 }
+const tekEsse = r => { const l = r.sual.filter(s => s.tip === "esse"); return { em: l.reduce((a, s) => a + s.b, 0), l }; };
+/* Bir işin bütün esselərini yoxlayır; bal essenin maksimumuna görə hesablanır */
+async function esseAvto(r) {
+  const { l } = tekEsse(r); let bal = 0; const T = [], A = [];
+  for (const s of l) { const st = /\bstory\b/i.test(s.h + (s.s || "")) && !/paragraph/i.test(s.h), k = st ? "st" : "op", x = await EsseYoxla.yoxla(s.c, k); bal += x.bal / 5 * s.b; A.push({ x, k }); T.push(rey(x, k, s.b, r.maks)); }
+  return { bal: Math.round(bal * 100) / 100, metn: T.join("\n\n").slice(0, 2900), A };
+}
+const rey = (x, k, b, m) => [`Essenin avtomatik yoxlaması: ${yuz(x.bal / 5 * b, m)} / ${yuz(b, m)} bal (${x.soz} söz)`,
+  Object.entries(EsseYoxla.CRIT[k]).map(([h, c]) => `${h}. ${c[0]}: ${x.sifir ? 0 : x.sc[h]} / ${c[1]}`).join("\n"),
+  x.yaxsi.length && "Yaxşı tərəflər:\n" + x.yaxsi.map(v => "+ " + v).join("\n"), x.zeif.length && "Diqqət et:\n" + x.zeif.map(v => "• " + v).join("\n"),
+  x.sehv.length && "Səhvlər:\n" + x.sehv.slice(0, 15).map(e => `• ${e.soz}${e.duz && e.duz !== e.soz ? " → " + e.duz : ""} (${e.qayda})`).join("\n")].filter(Boolean).join("\n\n");
+async function hamisiniYoxla(d) {
+  const l = D.netice.filter(n => n.hal === "esse gözləyir"), er = $("dg").querySelector(".er"); let n = 0, qisa = 0;
+  for (const x of l) { er.textContent = `Yoxlanır: ${n + 1} / ${l.length} (${x.ad})`; const r = await A("mNetice", { rid: x.rid }); if (r.hal === "esse gözləyir") { const a = await esseAvto(r); if (a.A.some(y => !y.x.derin)) qisa++; await A("mQiymet", { rid: x.rid, esse: a.bal, rey: r.rey ? r.rey + "\n\n" + a.metn : a.metn }); } n++; if (n < l.length) await new Promise(ok => setTimeout(ok, 3300)); }
+  await yukle(); pencere(`<h2>${n} esse yoxlandı</h2><p>Ballar və rəylər yazıldı. İstədiyiniz işi «Aç» ilə açıb balı dəyişə bilərsiniz.${qisa ? `</p><p style="margin-top:8px">${qisa} essedə dərin qrammatik yoxlama alınmadı, yalnız əsas qaydalar yoxlandı.` : ""}</p>`);
+}
 async function neticeAc(rid) {
-  const r = await A("mNetice", { rid }), em = r.sual.filter(s => s.tip === "esse").reduce((a, s) => a + s.b, 0);
-  $("v").innerHTML = `<button class="btn g s" data-a="neticeGeri">← Nəticələr</button><h1 style="margin-top:18px">${esc(r.ad)}</h1><p class="mu">${esc(r.sinaq)}</p><div class="sc"><b>${esc(r.yekun)} / ${esc(r.maks)}</b><span class="mu">Test: ${esc(r.test)}${r.esse !== "" ? " · Esse: " + esc(r.esse) : ""}</span></div><form class="box" id="qf">${em ? `<label>Esse balı <small>maksimum ${em}</small><input id="eb" inputmode="decimal" value="${esc(r.esse)}" style="max-width:140px"></label>` : ""}<label>Şagirdə rəy <small>istəyə bağlı</small><textarea id="rr" style="min-height:90px" maxlength="3000">${esc(r.rey)}</textarea></label><p class="er" id="er" role="alert"></p><div class="ac"><button class="btn" id="qy">Yadda saxla</button><button type="button" class="btn g" id="ya">Sınağı yenidən aç</button></div></form><section class="sec">${r.sual.map((s, k) => [s, k]).sort((a, b) => (b[0].tip === "esse") - (a[0].tip === "esse")).map(([s, k]) => sualHTML(s, k, s.c, true)).join("")}</section>`;
+  const r = await A("mNetice", { rid }), { em } = tekEsse(r);
+  $("v").innerHTML = `<button class="btn g s" data-a="neticeGeri">← Nəticələr</button><h1 style="margin-top:18px">${esc(r.ad)}</h1><p class="mu">${esc(r.sinaq)}</p><div class="sc"><b>${yuz(r.yekun, r.maks)} / 100</b><span class="mu">Test: ${yuz(r.test, r.maks)}${em ? ` / ${yuz(r.maks - em, r.maks)}` : ""}${r.esse !== "" ? ` · Esse: ${yuz(r.esse, r.maks)} / ${yuz(em, r.maks)}` : ""}</span></div><form class="box" id="qf">${em ? `<label>Esse, meyarlar üzrə <small>0–${em}</small><input id="eb" inputmode="decimal" value="${esc(r.esse)}" style="max-width:140px"></label><p class="mu" id="ec" role="status" style="margin:-6px 0 12px"></p><div class="ac" style="margin-bottom:16px"><button type="button" class="btn g s" id="ea">Esseni avtomatik yoxla</button></div>` : ""}<label>Şagirdə rəy <small>istəyə bağlı</small><textarea id="rr" style="min-height:90px" maxlength="3000">${esc(r.rey)}</textarea></label><p class="er" id="er" role="alert"></p><div class="ac"><button class="btn" id="qy">Yadda saxla</button><button type="button" class="btn g" id="ya">Sınağı yenidən aç</button></div></form><section class="sec">${r.sual.map((s, k) => [s, k]).sort((a, b) => (b[0].tip === "esse") - (a[0].tip === "esse")).map(([s, k]) => sualHTML(s, k, s.c, true, r.maks)).join("")}</section>`;
+  if (em) {
+    const c = () => { const v = $("eb").value.trim().replace(",", "."), b = +v; $("ec").textContent = v === "" || !(b >= 0 && b <= em) ? `Maksimum ${em} = ${yuz(em, r.maks)} bal` : `= ${yuz(b, r.maks)} bal. Yekun: ${yuz(+r.test + b, r.maks)} / 100`; };
+    $("eb").oninput = c; c();
+    const avto = async () => { const a = await esseAvto(r); if (!$("eb")) return; $("eb").value = a.bal; c(); $("rr").value = a.metn; $("rr").style.minHeight = "300px"; $("er").textContent = a.A.some(y => !y.x.derin) ? "Dərin qrammatik yoxlama alınmadı, yalnız əsas qaydalar yoxlandı." : ""; };
+    $("ea").onclick = () => mesgul($("ea"), avto); if (r.esse === "" && !r.rey) mesgul($("ea"), avto);
+  }
   $("qf").onsubmit = ev => { ev.preventDefault(); mesgul($("qy"), async () => { try { await A("mQiymet", { rid, esse: em ? $("eb").value : "", rey: $("rr").value }); await yukle(); } catch (e) { if (e.kod === "giris") giris(e.message); else $("er").textContent = e.message; } }); };
   $("ya").onclick = () => pencere(`<h2>Sınaq yenidən açılsın?</h2><p>${esc(r.ad)} üçün bu nəticə silinəcək və sınağı təzədən işləyə biləcək. Geri qaytarmaq olmur.</p>`, "Nəticəni sil və aç", async () => { await A("mYenidenAc", { rid }); $("dg").close(); await yukle(); });
 }
 $("m").onclick = ev => {
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.tab) { tab = d.tab; ciz(); }
-  if (d.a === "elave") elave(); if (d.a === "yeniSinaq") redakte(); if (d.a === "sinaqGeri" || d.a === "neticeGeri") ciz();
+  if (d.a === "elave") elave(); if (d.a === "esseHami") pencere("<h2>Bütün esselər yoxlansın?</h2><p>Hər esseyə DİM meyarları ilə bal və rəy yazılacaq, şagirdlər onları dərhal görəcək. Sonra hər balı dəyişə bilərsiniz.</p>", "Yoxla", hamisiniYoxla); if (d.a === "yeniSinaq") redakte(); if (d.a === "sinaqGeri" || d.a === "neticeGeri") ciz();
   if (d.u) deyis(d.u); if (d.tn) teyin(d.tn);
   if (d.ay) mesgul(b, () => et(async () => { await A("mDeyis", { u: d.ay, bitir: birAy(D.sagird.find(s => s.u === d.ay).bitir), hal: "aktiv" }); await yukle(); }));
   if (d.rd) mesgul(b, () => et(() => redakte(d.rd))); if (d.n) mesgul(b, () => et(() => neticeAc(d.n)));

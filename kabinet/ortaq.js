@@ -25,9 +25,11 @@ async function api(a, d = {}, cehd = 3) {
 }
 /* Düyməni sorğu bitənə qədər bağlayır */
 async function mesgul(b, f) { const h = b.innerHTML; b.disabled = true; b.textContent = "Gözlə…"; try { return await f(); } finally { b.disabled = false; b.innerHTML = h; } }
+/* Ballar serverdə tapşırıq sayı ilə saxlanır, ekranda 100 ballıq sistemlə göstərilir (30 tapşırıq → hərəsi 100/30) */
+const yuz = (x, m) => x === "" || !+m ? "" : Math.round(+x * 10000 / +m) / 100;
 const HERF = "ABCDEFGH";
 /* c: verilən cavab; r=true: düzgün cavabla birlikdə təhlil */
-function sualHTML(s, k, c, r) {
+function sualHTML(s, k, c, r, maks) {
   let h = "";
   if (s.mt) h += `<div class="mt">${fmt(s.mt)}</div>`;
   const cls = r ? " rv " + (s.tip === "esse" ? "" : s.bal >= s.b ? "y" : "n") : "";
@@ -39,7 +41,7 @@ function sualHTML(s, k, c, r) {
   if (r) {
     const g = v => s.tip === "test" ? (v ? `${v}) ${fmt(s.o[HERF.indexOf(v)])}` : "") : s.tip === "reqem" ? esc(v.split("").join(", ")) : s.tip === "tf" ? esc(v.replace(/-/g, "–").split("").map((x, i) => `${i + 1}${x}`).join(", ")) : esc(v.split("|")[0]);
     if (s.tip === "esse") h += `<div class="iz">${esc(c) || "Yazılmayıb"}</div>`;
-    else h += `<p class="cv c1">Cavab: <b>${c ? g(c) : "boş"}</b> · ${s.bal} bal</p>${s.bal < s.b ? `<p class="cv">Düzgün cavab: <b>${g(s.a)}</b></p>` : ""}`;
+    else h += `<p class="cv c1">Cavab: <b>${c ? g(c) : "boş"}</b> · ${maks ? yuz(s.bal, maks) : s.bal} bal</p>${s.bal < s.b ? `<p class="cv">Düzgün cavab: <b>${g(s.a)}</b></p>` : ""}`;
     if (s.e) h += `<div class="iz">${fmt(s.e)}</div>`;
   } else {
     const b = (v, t, on) => `<button type="button" data-v="${v}" aria-pressed="${on}"><i>${v}</i>${t}</button>`;

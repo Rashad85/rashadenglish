@@ -43,9 +43,9 @@ async function kabinet() {
 }
 const isleyir = () => K.netice.filter(n => n.hal === "işləyir"), bitmis = () => K.netice.filter(n => n.hal !== "işləyir").sort((a, b) => b.bitdi.localeCompare(a.bitdi));
 const faiz = n => +n.maks ? Math.round(+n.yekun / +n.maks * 100) : 0;
-const mel = s => `${s.say} sual · ${s.deq} dəqiqə · ${s.maks} bal`;
+const mel = s => `${s.say} sual · ${s.deq} dəqiqə · 100 bal`;
 const isSiy = () => isleyir().map(n => `<div class="li now"><div><h3>${esc(n.ad)}</h3><p>${n.qalan > 0 ? "Davam edir, " + Math.ceil(n.qalan / 60) + " dəqiqə qalıb" : "Vaxt bitib. Açanda cavabların göndəriləcək"}</p></div><button class="btn" data-b="${n.tid}">${n.qalan > 0 ? "Davam et" : "Göndər"}</button></div>`).join("") + K.sinaq.filter(s => s.hal === "açıq").map(s => `<div class="li now"><div><h3>${esc(s.ad)}</h3><p>${mel(s)}${s.son ? "<br>Son tarix: " + gun(s.son) : ""}</p></div><button class="btn" data-s="${s.tid}">Başla</button></div>`).join("");
-const netSiy = l => l.map(n => `<div class="li"><div><h3>${esc(n.ad)}</h3><p>${gun(n.bitdi)}${n.hal === "esse gözləyir" ? " · Esse hələ yoxlanmayıb" : ""}</p><div class="fz" aria-hidden="true"><i style="width:${faiz(n)}%"></i></div></div><span class="bal">${esc(n.yekun)} / ${esc(n.maks)}</span><button class="btn g s" data-r="${n.rid}">Bax</button></div>`).join("");
+const netSiy = l => l.map(n => `<div class="li"><div><h3>${esc(n.ad)}</h3><p>${gun(n.bitdi)}${n.hal === "esse gözləyir" ? " · Esse hələ yoxlanmayıb" : ""}</p><div class="fz" aria-hidden="true"><i style="width:${faiz(n)}%"></i></div></div><span class="bal">${yuz(n.yekun, n.maks)} / 100</span><button class="btn g s" data-r="${n.rid}">Bax</button></div>`).join("");
 const BS = '<div class="box mu">Hazırda işləməli sınaq yoxdur. Müəllimin yeni sınaq göndərəndə burada görünəcək.</div>', BN = '<div class="box mu">Hələ nəticən yoxdur. İlk sınağı bitirəndə burada görünəcək.</div>';
 const SEH = {
   ana() { const b = bitmis(); return `<div class="sl">${sekil("b")}<div><h1>Salam, ${esc(K.ad.split(" ")[0])}!</h1><p class="mu">${esc(K.qrup)}</p></div></div><section class="sec"><h2>İşləməli sınaqlar</h2>${isSiy() || BS}</section>${b.length ? `<section class="sec"><h2>Son nəticələrim</h2>${netSiy(b.slice(0, 3))}${b.length > 3 ? '<a class="btn g s" href="#neticeler">Bütün nəticələr</a>' : ""}</section>` : ""}`; },
@@ -149,9 +149,9 @@ async function son(oz) {
 async function netice(rid) {
   acNet = true; goster('<p class="mu" role="status">Nəticə açılır…</p>', !!K && !!$("mn").innerHTML);
   let r; try { r = await api("netice", { t: T, rid }); } catch (e) { return xeta(e); }
-  goster(`<button class="btn g s" id="ge">← Nəticələrim</button><h1 style="margin-top:20px">${esc(r.ad)}</h1><div class="sc"><b>${esc(r.yekun)} / ${esc(r.maks)}</b><span class="mu">Test: ${esc(r.test)}${r.esse !== "" ? " · Esse: " + esc(r.esse) : ""} · ${gun(r.bitdi)}</span></div>
+  goster(`<button class="btn g s" id="ge">← Nəticələrim</button><h1 style="margin-top:20px">${esc(r.ad)}</h1><div class="sc"><b>${yuz(r.yekun, r.maks)} / 100</b><span class="mu">Test: ${yuz(r.test, r.maks)}${r.esse !== "" ? " · Esse: " + yuz(r.esse, r.maks) : ""} · ${gun(r.bitdi)}</span></div>
   ${r.hal === "esse gözləyir" ? '<p class="nt">Esseni müəllimin yoxlayacaq, balı sonra əlavə olunacaq.</p>' : ""}${r.rey ? `<div class="nt"><b>Müəllimin rəyi</b><p style="white-space:pre-wrap">${esc(r.rey)}</p></div>` : ""}
-  ${r.sual ? `<section class="sec"><h2>Cavabların təhlili</h2>${r.sual.map((s, k) => sualHTML(s, k, s.c, true)).join("")}</section>` : `<p class="nt">${r.cavabHal === "sonra" && r.son ? "Düzgün cavablar və izahlar sınaq hamı üçün bağlanandan sonra açılacaq. Son tarix: " + gun(r.son) + "." : "Düzgün cavabları müəllimin dərsdə izah edəcək."}</p>`}`, !!K && !!$("mn").innerHTML);
+  ${r.sual ? `<section class="sec"><h2>Cavabların təhlili</h2>${r.sual.map((s, k) => sualHTML(s, k, s.c, true, r.maks)).join("")}</section>` : `<p class="nt">${r.cavabHal === "sonra" && r.son ? "Düzgün cavablar və izahlar sınaq hamı üçün bağlanandan sonra açılacaq. Son tarix: " + gun(r.son) + "." : "Düzgün cavabları müəllimin dərsdə izah edəcək."}</p>`}`, !!K && !!$("mn").innerHTML);
   if (r.sual && K) qoru(true);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) saxla(); });
